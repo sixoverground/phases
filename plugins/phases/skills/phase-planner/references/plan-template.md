@@ -1,3 +1,8 @@
+# Plan template
+
+An empty plan in the format `format.md` specifies. Copy everything inside the code block below, without the fence lines, to `docs/plans/<project>.md`, then fill it in. It sits in a code block so that its front matter is never read as this file's own.
+
+```markdown
 ---
 phases:
   project: PROJECT_NAME
@@ -121,3 +126,4 @@ This plan is executed by the `phase-driver` skill, and nothing in this file stan
 - Arbitrations: -
 - Heartbeat: -
 - Note: -
+```

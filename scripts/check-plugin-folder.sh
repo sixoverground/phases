@@ -32,6 +32,17 @@ while IFS= read -r file; do
     echo "$file: starts with #!" >&2; failed=1
   fi
 
+  # Claude Code can load a Markdown file with front matter as a command or an
+  # agent, so the directory refuses one whose front matter a command can't
+  # have. Only a skill's own SKILL.md carries any; an example plan goes in a
+  # code block.
+  case "$file" in
+    skills/*/SKILL.md) ;;
+    *.md) if [ "$(head -n 1 "$file")" = '---' ]; then
+            echo "$file: starts with front matter; put an example in a code block" >&2; failed=1
+          fi ;;
+  esac
+
   total=$((total + $(wc -c < "$file")))
 
   if grep -nE '\.(png|jpe?g|gif|webp|ico)\b' "$file" | grep -vE 'https?://' >&2; then
