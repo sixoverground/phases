@@ -1,8 +1,16 @@
 # Changelog
 
-Notable changes to claude-phases. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
+Notable changes to phases, called claude-phases before 0.17.0. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 
 Because the skills are prose read by a model, a "patch" here can still change behaviour. Read the entry, not the number.
+
+## [0.17.0]
+
+### Renamed from claude-phases to phases
+
+* **The plugin is now `phases@sixoverground`, and the repository is `sixoverground/phases`.** Its skills are listed as `phases:phase-planner` and `phases:phase-driver`. The skills themselves, the plan format, the configuration keys and the review contract's markers are unchanged, and a plan already in flight carries on under the new name: plans name `phase-driver`, never the plugin.
+* **An existing install has to be redone.** The marketplace no longer offers `claude-phases`, so an update never reaches it. Uninstall `claude-phases@sixoverground`, update the `sixoverground` marketplace, and install `phases@sixoverground`, as the README's [Installing](README.md#upgrading-from-claude-phases) section shows. Account-level skills are replaced by uploading the new zips as before.
+* **Old links keep working.** GitHub redirects `sixoverground/claude-phases` to the new repository, for the web and for `git`. Entries below this one keep the old name, which is what the plugin was called when they shipped.
 
 ## [0.16.1]
 

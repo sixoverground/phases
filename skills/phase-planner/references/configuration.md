@@ -41,7 +41,7 @@ A repo is named by its project path on its forge: `owner/name` on GitHub, `group
 
 Neither key has an off switch: every repo lives on some forge, and leaving both unset is GitHub on `github.com`, exactly as before the keys existed. Set them under `defaults` when every repo is on one forge, or per repo when they are not.
 
-**GitLab support is experimental.** Everything for GitLab was written against `glab` and GitLab's API documentation and tested with stand-ins, then driven end to end once, on gitlab.com's Free plan with one account, through planning, merge requests, their pipelines and review, a fix, merges and a milestone ([`examples/gitlab-local.md`](https://github.com/sixoverground/claude-phases/blob/main/examples/gitlab-local.md)). Still untried, and what "experimental" now means: a self-managed instance, a Developer-role token, a protected target branch, a reviewer on an identity of its own, and the re-sync of a milestone branch. Expect a command or field to be wrong for some server, and report it when one is.
+**GitLab support is experimental.** Everything for GitLab was written against `glab` and GitLab's API documentation and tested with stand-ins, then driven end to end once, on gitlab.com's Free plan with one account, through planning, merge requests, their pipelines and review, a fix, merges and a milestone ([`examples/gitlab-local.md`](https://github.com/sixoverground/phases/blob/main/examples/gitlab-local.md)). Still untried, and what "experimental" now means: a self-managed instance, a Developer-role token, a protected target branch, a reviewer on an identity of its own, and the re-sync of a milestone branch. Expect a command or field to be wrong for some server, and report it when one is.
 
 **The home repo's `forge` and `host` decide where the plan is read and written.** Every other repo's decide where that repo's change requests live.
 
@@ -187,7 +187,7 @@ review:
       logins: ["phases-reviewer-bot"]   # optional: who may author the marker note
 ```
 
-For any reviewer that meets the [review contract](https://github.com/sixoverground/claude-phases/blob/main/docs/review-contract.md). After every completed review, clean ones included, such a reviewer posts a top-level note on the change request containing `<!-- phases:review v=1 reviewer=<name> sha=<full sha> -->`. The entry is satisfied when a note carries a marker whose `reviewer` equals `marker` and whose `sha` is the current head's full sha.
+For any reviewer that meets the [review contract](https://github.com/sixoverground/phases/blob/main/docs/review-contract.md). After every completed review, clean ones included, such a reviewer posts a top-level note on the change request containing `<!-- phases:review v=1 reviewer=<name> sha=<full sha> -->`. The entry is satisfied when a note carries a marker whose `reviewer` equals `marker` and whose `sha` is the current head's full sha.
 
 | Key | Default | Meaning |
 |---|---|---|
@@ -309,11 +309,11 @@ All seven are first-class, and they compose. Require Copilot *and* a Claude chec
 | **Claude via GitHub Actions** | `required: [{ check: "<job name>" }]` | A workflow using `anthropics/claude-code-action@v1` with the `code-review` plugin on `[opened, synchronize]`. Any plan; runs in your own CI; needs an `ANTHROPIC_API_KEY` repo secret |
 | **GitHub Copilot** | `required: [{ logins: ["copilot-pull-request-reviewer", "github-copilot", "copilot"] }]` | Enable the "Review new pushes" ruleset so anchors track the head |
 | **OpenAI Codex** | `required: [{ logins: ["chatgpt-codex-connector"], rereview: optional }]` | Reviews as a GitHub App with inline comments. On **smart detect** it reviews once and may skip later pushes, which is what `rereview: optional` is for. If it is set to review every push, drop the key and take the stronger default |
-| **Any reviewer that emits the contract** | `required: [{ marker: "<name>", logins: ["<its account>"] }]` | A self-hosted reviewer that posts the [review contract](https://github.com/sixoverground/claude-phases/blob/main/docs/review-contract.md)'s marker after every review. Pin `logins` to the account it posts as. `proof` and `rereview` don't apply |
+| **Any reviewer that emits the contract** | `required: [{ marker: "<name>", logins: ["<its account>"] }]` | A self-hosted reviewer that posts the [review contract](https://github.com/sixoverground/phases/blob/main/docs/review-contract.md)'s marker after every review. Pin `logins` to the account it posts as. `proof` and `rereview` don't apply |
 | **GitLab with a local Codex review** | `required: [{ marker: "codex", logins: ["<the account the review token posts as>"] }]` | A CI job runs Codex on your own runner and posts the marker. The only reviewer setup mapped on GitLab. The review token is its own identity, or, from `codex-mr-review` 0.2.0, the driver's own account. See review-setup.md for both. Profile: `profiles/review-codex-local.yml` |
 | **Humans only, or nobody** | `required: []` | Gates for `CHANGES_REQUESTED` and thread resolution still apply to human reviews |
 
-See [review-setup.md](https://github.com/sixoverground/claude-phases/blob/main/docs/review-setup.md) for the full walkthrough of each.
+See [review-setup.md](https://github.com/sixoverground/phases/blob/main/docs/review-setup.md) for the full walkthrough of each.
 
 ### Stuck detection
 
@@ -504,7 +504,7 @@ phases:
 
 Every gate still runs; they just have nothing to block on. `changes_requested_blocks` and `threads_must_resolve` still apply to human reviewers.
 
-**Cross-platform, mixed everything.** See [`examples/cross-platform.md`](https://github.com/sixoverground/claude-phases/blob/main/examples/cross-platform.md).
+**Cross-platform, mixed everything.** See [`examples/cross-platform.md`](https://github.com/sixoverground/phases/blob/main/examples/cross-platform.md).
 
 ---
 
@@ -516,4 +516,4 @@ The planner refuses to write a plan whose gates can never pass, because that's a
 - a login in `review.required` that has never reviewed in that repo
 - `ci.allow_none: false` on a repo with no CI configured at all
 
-Copy-paste starting points for common setups live in [`profiles/`](https://github.com/sixoverground/claude-phases/tree/main/profiles).
+Copy-paste starting points for common setups live in [`profiles/`](https://github.com/sixoverground/phases/tree/main/profiles).

@@ -50,7 +50,7 @@ One re-run of failed jobs per head commit, and disclose it in the PR. Re-running
 
 ### Whose note it is
 
-The driver treats a note differently depending on who wrote it: a reviewer's thread may be resolved on a disagreement, a person's may not, and a person's note can ask for things a reviewer's cannot. On a shared account the account cannot say who that was, so the stamps of the [review contract](https://github.com/sixoverground/claude-phases/blob/main/docs/review-contract.md), version 1.1, say it instead. Every note is exactly one of three:
+The driver treats a note differently depending on who wrote it: a reviewer's thread may be resolved on a disagreement, a person's may not, and a person's note can ask for things a reviewer's cannot. On a shared account the account cannot say who that was, so the stamps of the [review contract](https://github.com/sixoverground/phases/blob/main/docs/review-contract.md), version 1.1, say it instead. Every note is exactly one of three:
 
 1. **The driver's.** Written by the account the driver acts as **and** carrying the driver stamp, `<!-- phases:driver v=1 -->`. The same stamp on a note from any other account means nothing: only the driver's own account can write the driver's notes.
 2. **A reviewer's.** It carries no driver stamp, and either:
@@ -85,7 +85,7 @@ Login matching is case-insensitive, and ignores the suffix the forge adds to an 
 
 ### The review marker
 
-A `{ marker: "<reviewer>" }` entry is satisfied by a reviewer that meets the [review contract](https://github.com/sixoverground/claude-phases/blob/main/docs/review-contract.md): after every completed review it posts a top-level note on the change request carrying, on a line of its own,
+A `{ marker: "<reviewer>" }` entry is satisfied by a reviewer that meets the [review contract](https://github.com/sixoverground/phases/blob/main/docs/review-contract.md): after every completed review it posts a top-level note on the change request carrying, on a line of its own,
 
 ```
 <!-- phases:review v=1 reviewer=<name> sha=<full 40-character sha> -->

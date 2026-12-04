@@ -1,6 +1,6 @@
 ---
 name: phase-driver
-description: Execute a phased implementation plan from docs/plans/*.md. Pick the next phase, implement it, open a PR, watch CI and review, and merge when the gates pass. Use when asked to run, continue, resume, or drive the next phase of a plan, to check the status of a plan or its open phase PRs, or to merge, pause, skip, or re-plan a phase. Also use when a PR webhook, a watcher event or a check-in wakes the session and a plan file is present. This copy is claude-phases 0.16.1.
+description: Execute a phased implementation plan from docs/plans/*.md. Pick the next phase, implement it, open a PR, watch CI and review, and merge when the gates pass. Use when asked to run, continue, resume, or drive the next phase of a plan, to check the status of a plan or its open phase PRs, or to merge, pause, skip, or re-plan a phase. Also use when a PR webhook, a watcher event or a check-in wakes the session and a plan file is present. This copy is phases 0.17.0.
 model: opus
 ---
 
@@ -42,7 +42,7 @@ The forge is the service that hosts the repos: it holds the change requests, the
 <!-- phases:driver v=1 -->
 ```
 
-It is the reserved consumer stamp of the [review contract](https://github.com/sixoverground/claude-phases/blob/main/docs/review-contract.md), version 1.1. It says the note is the driver's. Forges hide an HTML comment when they render the note, so a person reading the change request sees nothing new. It exists for the day a reviewer, a person and the driver all post from one account: the stamp, not the account, is then what tells your notes apart from theirs.
+It is the reserved consumer stamp of the [review contract](https://github.com/sixoverground/phases/blob/main/docs/review-contract.md), version 1.1. It says the note is the driver's. Forges hide an HTML comment when they render the note, so a person reading the change request sees nothing new. It exists for the day a reviewer, a person and the driver all post from one account: the stamp, not the account, is then what tells your notes apart from theirs.
 
 **It is the last line, never the first.** Some of your comments already begin with a marker that recovery finds by the comment's first line, `<!-- phase-driver:arbiter ... -->` and `<!-- phase-driver:after-merge ... -->`. Those keep their first line, and the stamp goes at the end.
 

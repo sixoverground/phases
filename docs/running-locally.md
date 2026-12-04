@@ -31,16 +31,16 @@ Two things about it were seen in practice:
 In the terminal, start Claude Code in the repo and install the plugin, as the [README](../README.md#installing) says:
 
 ```
-/plugin marketplace add sixoverground/claude-phases
-/plugin install claude-phases@sixoverground
+/plugin marketplace add sixoverground/phases
+/plugin install phases@sixoverground
 ```
 
-From your shell, without a session, `claude plugin install claude-phases@sixoverground` does the same once the marketplace is added (`claude plugin marketplace add sixoverground/claude-phases`).
+From your shell, without a session, `claude plugin install phases@sixoverground` does the same once the marketplace is added (`claude plugin marketplace add sixoverground/phases`).
 
 Three things to know:
 
 - **A running session keeps the version it loaded.** An update to the plugin does not reach a session that is already running. Claude Code's [plugin docs](https://code.claude.com/docs/en/discover-plugins#keep-plugins-updated) say to run `/reload-plugins`; the run behind this guide restarted the session after each release instead. Either way, do it at a quiet moment, such as after a milestone merges, not mid-phase.
-- **An installed copy and a `--plugin-dir` copy collide.** If you work on the plugin and start Claude Code with `--plugin-dir <path>` to load a checkout of it, the installed copy loads too, and the two collide. Disable one: `claude plugin disable claude-phases@sixoverground` while you use the checkout, then `claude plugin enable claude-phases@sixoverground` after.
+- **An installed copy and a `--plugin-dir` copy collide.** If you work on the plugin and start Claude Code with `--plugin-dir <path>` to load a checkout of it, the installed copy loads too, and the two collide. Disable one: `claude plugin disable phases@sixoverground` while you use the checkout, then `claude plugin enable phases@sixoverground` after.
 - **A cloud session does not load plugins you installed on your Mac**, so a plan you drive from both needs the plugin installed in each place. Install where the session runs.
 
 ## Keeping the session alive

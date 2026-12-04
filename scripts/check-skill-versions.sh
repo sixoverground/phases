@@ -2,7 +2,7 @@
 #
 # Fails when a skill's description names a different version from plugin.json.
 #
-# Each skill's description ends "This copy is claude-phases <version>." so that
+# Each skill's description ends "This copy is phases <version>." so that
 # asking Claude which version it has gets an answer from the skill listing, the
 # one part of a skill that is always in context. The body is only read once the
 # skill is invoked, and invoking phase-driver to answer a question would switch
@@ -28,10 +28,10 @@ failed=0
 
 for file in skills/*/SKILL.md; do
   description="$(sed -n 's/^description:[[:space:]]*//p' "$file" | head -1)"
-  stated="$(printf '%s' "$description" | sed -n 's/.*This copy is claude-phases \([^ ]*\)\.$/\1/p')"
+  stated="$(printf '%s' "$description" | sed -n 's/.*This copy is phases \([^ ]*\)\.$/\1/p')"
 
   if [ -z "$stated" ]; then
-    echo "$file: description doesn't end \"This copy is claude-phases $version.\"" >&2
+    echo "$file: description doesn't end \"This copy is phases $version.\"" >&2
     failed=1
   elif [ "$stated" != "$version" ]; then
     echo "$file: description says $stated, plugin.json says $version" >&2

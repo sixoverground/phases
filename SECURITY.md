@@ -2,7 +2,7 @@
 
 ## Reporting
 
-Report a vulnerability through [GitHub's private advisory form](https://github.com/sixoverground/claude-phases/security/advisories/new). Please do not open a public issue for anything exploitable.
+Report a vulnerability through [GitHub's private advisory form](https://github.com/sixoverground/phases/security/advisories/new). Please do not open a public issue for anything exploitable.
 
 Expect a first reply within a week.
 
