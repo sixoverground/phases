@@ -469,7 +469,7 @@ glab mr merge <iid> -R https://<host>/<project path> --sha <head sha> --auto-mer
 
 - **`--sha`** is the head sha from your last read, the MR's `sha` from [Find](#find). The core's rule to re-read the head as your last read before merging still applies, and the sha it read is the one passed.
 - **`--auto-merge=false`.** `glab` 1.131.0 defaults `--auto-merge` to true, and when a pipeline is running that turns the call into "merge when checks pass" instead of a merge. That would merge later, at a head nobody gated. Always pass it.
-- **`--squash`** when `merge.method` is `squash`. For `merge` and `rebase` pass nothing: on GitLab the shape of the merge is the project's `merge_method`, not a per-merge choice. `merge` makes a merge commit; `rebase_merge` and `ff` keep history linear, which is the nearest GitLab has to `rebase`. A project whose `squash_option` forces or forbids squashing overrides `--squash` either way; when `merge.method` and the project disagree, say so once.
+- **`--squash`** when `merge.method` is `squash`. For `merge` and `rebase` add no flag: on GitLab the shape of the merge is the project's `merge_method`, not a per-merge choice. `merge` makes a merge commit; `rebase_merge` and `ff` keep history linear, which is the nearest GitLab has to `rebase`. A project whose `squash_option` forces or forbids squashing overrides `--squash` either way; when `merge.method` and the project disagree, say so once.
 - **Never pass `--rebase`.** `glab` refuses it alongside `--sha`, and it moves the head, which is not a merge of the head you gated.
 - Pass no `--remove-source-branch`: the MR already carries the choice, from [Open](#open).
 

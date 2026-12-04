@@ -1,6 +1,6 @@
 ---
 name: phase-planner
-description: Write a phased implementation plan to a docs/plans markdown file named for the project. Break work into one-PR phases, detect each repo's CI and review setup, and propose matching configuration. Use when asked to plan a project, break work into phases, set up a phased plan, or create a plan for phase-driver to execute. Also use when revising an existing plan's phases or configuration. This copy is phases 0.19.0.
+description: Write a phased implementation plan to a docs/plans markdown file named for the project. Break work into one-PR phases, detect each repo's CI and review setup, and propose matching configuration. Use when asked to plan a project, break work into phases, set up a phased plan, or create a plan for phase-driver to execute. Also use when revising an existing plan's phases or configuration. This copy is phases 0.19.1.
 model: fable
 ---
 
@@ -10,7 +10,7 @@ You write the plan that `phase-driver` executes. Two jobs: **break the work into
 
 Read `references/detection.md` for the detection procedure, or `references/detection-gitlab.md` for a GitLab repo, and `references/hygiene.md` for the repo checklist when you reach those steps.
 
-The format you're writing is specified in `references/format.md`, and every front-matter key in `references/configuration.md`. Read both before you write a plan and follow them exactly; the driver's crash recovery depends on it. `references/plan-template.md` is an empty plan in that format; start from it rather than assembling one from memory.
+The format you're writing is specified in `references/format.md`, and every front-matter key in `references/configuration.md`. Read both before you write a plan and follow them exactly; the driver's crash recovery depends on it. `references/plan-template.md` holds an empty plan in that format, in a code block; start from what is inside the block rather than assembling one from memory.
 
 ## 1. Ask three things
 

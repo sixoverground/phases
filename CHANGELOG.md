@@ -4,6 +4,14 @@ Notable changes to phases, called claude-phases before 0.17.0. Format follows [K
 
 Because the skills are prose read by a model, a "patch" here can still change behaviour. Read the entry, not the number.
 
+## [0.19.1]
+
+### The plan template is in a code block
+
+* **`plan-template.md` holds the empty plan inside a code block,** and the planner copies what is inside it. The file used to start with the plan's front matter, which the plugin directory refused: Claude Code can load a Markdown file with front matter as a command, and a command cannot have nested settings like a plan's. Plans come out the same.
+* **One line in the GitLab forge reference is reworded.** "For `merge` and `rebase` pass nothing" became "add no flag", because the directory's credential scan read `pass` as the password manager of that name.
+* **`scripts/check-plugin-folder.sh` refuses front matter** in any Markdown file in the plugin but a skill's `SKILL.md`.
+
 ## [0.19.0]
 
 ### Ready for the plugin directory
