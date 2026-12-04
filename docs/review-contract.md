@@ -2,7 +2,7 @@
 
 What an automated code reviewer must leave behind on a change request so that something reading the change request afterwards can tell, for certain, that the reviewer looked at a particular commit.
 
-This is written for people building a reviewer. It assumes nothing about which forge hosts the code. "Change request" means a pull request on GitHub, a merge request on GitLab, or the same idea anywhere else. "Note" means a top-level comment on the change request, as opposed to a comment inside a thread on the diff. It does not assume the reader knows claude-phases, which is one consumer of it among any number.
+This is written for people building a reviewer. It assumes nothing about which forge hosts the code. "Change request" means a pull request on GitHub, a merge request on GitLab, or the same idea anywhere else. "Note" means a top-level comment on the change request, as opposed to a comment inside a thread on the diff. It does not assume the reader knows phases, which is one consumer of it among any number.
 
 **Version 1.1, and what it changes for a version 1 reviewer.** The marker is unchanged and still says `v=1`, so a reviewer that meets version 1 still proves its reviews to every consumer. Version 1.1 adds a stamp on every note the reviewer posts, so that a consumer can tell the reviewer's notes from a person's and from its own when they all post from **one account**. If your reviewer always posts as an identity of its own, nothing breaks if you stay on version 1. If it may share an account with the people or tools that read the change request, meet 1.1: rules 6 and 7, and the wider scrub in rule 4.
 
@@ -48,7 +48,7 @@ Version 1.1 adds rules 6 and 7, and widens the prefix rule 4 scrubs. A reviewer 
 
    `<name>` is the same name as in its marker, and the fields follow rule 5: `v` is `1`, then `reviewer`, in that order, separated by single spaces. "Every note" means the first note of every finding thread, every reply it adds to a thread, the summary note, where the stamp sits beside the marker, and a note saying a review failed. Like the marker, the stamp is written by the reviewer's own code, never by a model.
 
-7. **`<!-- phases:driver v=1 -->` is reserved for consumers.** It marks a note written by an automated consumer of the change request, such as claude-phases' driver. A reviewer never writes it, and never counts a note that carries it as one of its own, whatever account posted that note: a fingerprint or other hidden line in such a note is the consumer's, not the reviewer's.
+7. **`<!-- phases:driver v=1 -->` is reserved for consumers.** It marks a note written by an automated consumer of the change request, such as the driver in `phases`. A reviewer never writes it, and never counts a note that carries it as one of its own, whatever account posted that note: a fingerprint or other hidden line in such a note is the consumer's, not the reviewer's.
 
 ## What a stamp is not
 
@@ -64,7 +64,7 @@ A stamp says who wrote a note. It says nothing about whether a review completed,
 
 Anyone who can comment on a change request can type a marker by hand. On a private repository that is usually fine. On a public one, a passer-by can post a marker for the current head and make an unreviewed commit look reviewed.
 
-So a consumer pins the marker, and the stamps, to the account the reviewer posts as, and accepts them only from notes authored by that account. In claude-phases this is the `logins` list on a `marker` entry. That keeps everyone else out: a passer-by's marker or stamp counts for nothing.
+So a consumer pins the marker, and the stamps, to the account the reviewer posts as, and accepts them only from notes authored by that account. In `phases` this is the `logins` list on a `marker` entry. That keeps everyone else out: a passer-by's marker or stamp counts for nothing.
 
 **One account is an ordinary setup**, and this contract supports it: a person runs a reviewer with their own token, and reads and drives the change request from the same account. The stamps are what make it work. A consumer tells the reviewer's notes from a person's by the reviewer stamp, and from its own by the consumer stamp, rather than by who posted them.
 

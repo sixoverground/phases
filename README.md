@@ -1,4 +1,4 @@
-# claude-phases
+# phases
 
 Plan a large change as a series of small pull requests, then let a Claude Code session build and drive them one at a time. You can monitor, pause, or redirect the work from any Claude client, including your phone.
 
@@ -27,8 +27,8 @@ You need a Claude Code session and a repository on GitHub, or a project on GitLa
 **1. Install the plugin.**
 
 ```
-/plugin marketplace add sixoverground/claude-phases
-/plugin install claude-phases@sixoverground
+/plugin marketplace add sixoverground/phases
+/plugin install phases@sixoverground
 ```
 
 Both skills arrive together, and `/plugin marketplace update` picks up new versions. Other install routes, including account-level skills for cloud sessions started from your phone, are in [Installing](#installing).
@@ -53,7 +53,7 @@ That is the loop. Start with YOLO off while you learn how the driver behaves in 
 
 ## What this project is
 
-`claude-phases` is a plugin containing two skills. It is not a background service or a separate workflow engine.
+`phases` is a Claude Code plugin containing two skills. It was called `claude-phases` before 0.17.0. It is not a background service or a separate workflow engine.
 
 - **`phase-planner`** turns a project into a dependency-aware sequence of PR-sized phases.
 - **`phase-driver`** implements those phases and coordinates their branches, checks, reviews, and merges.
@@ -190,15 +190,27 @@ The driver can run in a Claude Code session in a terminal on your own Mac instea
 The [quick start](#quick-start) route. Both skills install together and update together. This is also the route for a local session in a terminal: install it where the session runs, since a cloud session does not load plugins installed on your Mac, and a running session keeps the version it loaded until it reloads or restarts.
 
 ```
-/plugin marketplace add sixoverground/claude-phases
-/plugin install claude-phases@sixoverground
+/plugin marketplace add sixoverground/phases
+/plugin install phases@sixoverground
 ```
+
+### Upgrading from claude-phases
+
+The plugin was called `claude-phases` before 0.17.0. An install under the old name gets no further updates, so replace it:
+
+```
+/plugin uninstall claude-phases@sixoverground
+/plugin marketplace update sixoverground
+/plugin install phases@sixoverground
+```
+
+Plans in flight need no change.
 
 ### As account-level skills
 
 Account skills are present in every Claude Code **cloud** session automatically, including sessions started from the mobile app, with nothing added to the repo you're driving. That property is the reason to choose this route: driving a plan from your phone needs no setup in the target repo.
 
-The uploader takes one zip per skill, so there are two of them. Download `phase-planner.zip` and `phase-driver.zip` from the [latest release](https://github.com/sixoverground/claude-phases/releases/latest), then in claude.ai go to **Settings → Capabilities → Skills → Upload skill** and upload each file.
+The uploader takes one zip per skill, so there are two of them. Download `phase-planner.zip` and `phase-driver.zip` from the [latest release](https://github.com/sixoverground/phases/releases/latest), then in claude.ai go to **Settings → Capabilities → Skills → Upload skill** and upload each file.
 
 To build the zips yourself from a clone, or from a branch that isn't released yet:
 
@@ -211,9 +223,9 @@ Uploading a skill whose name already exists replaces it, which is also how you u
 ### As local skills
 
 ```bash
-git clone https://github.com/sixoverground/claude-phases
+git clone https://github.com/sixoverground/phases
 mkdir -p ~/.claude/skills
-cp -r claude-phases/skills/* ~/.claude/skills/
+cp -r phases/skills/* ~/.claude/skills/
 ```
 
 Or copy the same directories into `.claude/skills/` in one repo. Many projects gitignore `.claude/`, in which case that copy won't survive a fresh clone.
@@ -266,11 +278,11 @@ The first two are the spec, and they live inside `phase-planner` rather than in 
 
 [I Let Claude Merge 38 PRs. Here’s What Broke.](https://www.craigphares.com/i-let-claude-merge-38-prs-heres-what-broke/)
 
-A real-world experience using claude-phases, and how that influenced PR auto-merge design decisions.
+A real-world experience using this plugin, back when it was called claude-phases, and how that influenced PR auto-merge design decisions.
 
 ## Related
 
-[claude-project-manager](https://github.com/sixoverground/claude-project-manager) runs the same idea, and both can now run on your Mac. The difference is where the loop lives. cpm keeps it outside the model: a launchd job polls GitHub and fires a Claude Code routine per phase, and each routine starts fresh. claude-phases keeps it inside one session you can talk to, which watches its own change requests with a watcher it runs as one of its tools, and can be asked what it is waiting on at any point.
+[claude-project-manager](https://github.com/sixoverground/claude-project-manager) runs the same idea, and both can now run on your Mac. The difference is where the loop lives. cpm keeps it outside the model: a launchd job polls GitHub and fires a Claude Code routine per phase, and each routine starts fresh. `phases` keeps it inside one session you can talk to, which watches its own change requests with a watcher it runs as one of its tools, and can be asked what it is waiting on at any point.
 
 ## License
 
