@@ -276,7 +276,7 @@ Treat the first plan you drive as a test, and read [SECURITY.md](SECURITY.md) be
 - [Design notes](docs/design.md). Why the rules are what they are, and what a green check doesn't tell you.
 - [Examples](examples/). A two-phase single repo, a four-repo cross-platform plan, a feature-branch plan with a milestone, and the plan from the first GitLab run with an account of every wake.
 - [Profiles](profiles/). Copy-paste config for common CI and review setups.
-- [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
+- [Contributing](CONTRIBUTING.md), [Security](SECURITY.md) and [Privacy](PRIVACY.md).
 
 The first two are the spec, and they live inside `phase-planner` rather than in `docs/` because an installed skill is a zip of its own directory and can't read this repo. They're written to be read on their own.
 

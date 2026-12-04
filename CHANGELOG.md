@@ -4,6 +4,12 @@ Notable changes to phases, called claude-phases before 0.17.0. Format follows [K
 
 Because the skills are prose read by a model, a "patch" here can still change behaviour. Read the entry, not the number.
 
+## [0.19.2]
+
+### Links for the directory listing
+
+* **`plugin.json` names a support page, a privacy policy and the documentation:** the repository's issues, the new `PRIVACY.md`, and the README. The plugin directory shows them on the listing. `PRIVACY.md` says what was already true: the plugin collects nothing, has no server, and talks only to your forge and the tools you configure. Nothing in the skills changed.
+
 ## [0.19.1]
 
 ### The plan template is in a code block
