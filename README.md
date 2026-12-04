@@ -1,3 +1,5 @@
+<img src=".claude-plugin/icon.png" alt="phases icon: a slanted P made of four bars" width="112">
+
 # phases
 
 Plan a large change as a series of small pull requests, then let a Claude Code session build and drive them one at a time. You can monitor, pause, or redirect the work from any Claude client, including your phone.
