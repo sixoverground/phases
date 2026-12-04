@@ -4,6 +4,12 @@ Notable changes to phases, called claude-phases before 0.17.0. Format follows [K
 
 Because the skills are prose read by a model, a "patch" here can still change behaviour. Read the entry, not the number.
 
+## [0.17.1]
+
+### An icon
+
+* **The plugin has an icon,** `.claude-plugin/icon.png`: a forward-slanted P made of four bars, three green and a red-orange foot, on a dark tile. It is 1024 px square, which clears the `ICON_MISSING` warning from `claude plugin validate --strict`. The vector source is `docs/brand/p-mark.svg`. Nothing in the skills changed.
+
 ## [0.17.0]
 
 ### Renamed from claude-phases to phases
