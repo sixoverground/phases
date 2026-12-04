@@ -15,7 +15,7 @@ Otherwise a cloud session is simpler. It needs no machine kept awake, and it can
 
 ## What is different
 
-**A watcher where webhooks were.** A cloud session subscribes to pull request activity and is woken by events. A local session has no webhooks, so the driver arms a watcher: a polling loop it runs under Claude Code's [Monitor tool](https://code.claude.com/docs/en/tools-reference#monitor-tool), which prints one line when a change request changes and nothing otherwise. The template, for GitHub and for GitLab, is in [`watching.md`](../skills/phase-driver/references/watching.md). You do not write or run it yourself; the driver does.
+**A watcher where webhooks were.** A cloud session subscribes to pull request activity and is woken by events. A local session has no webhooks, so the driver arms a watcher: a polling loop it runs under Claude Code's [Monitor tool](https://code.claude.com/docs/en/tools-reference#monitor-tool), which prints one line when a change request changes and nothing otherwise. The template, for GitHub and for GitLab, is in [`watching.md`](../plugins/phases/skills/phase-driver/references/watching.md). You do not write or run it yourself; the driver does.
 
 Two things about it were seen in practice:
 
@@ -40,7 +40,7 @@ From your shell, without a session, `claude plugin install phases@sixoverground`
 Three things to know:
 
 - **A running session keeps the version it loaded.** An update to the plugin does not reach a session that is already running. Claude Code's [plugin docs](https://code.claude.com/docs/en/discover-plugins#keep-plugins-updated) say to run `/reload-plugins`; the run behind this guide restarted the session after each release instead. Either way, do it at a quiet moment, such as after a milestone merges, not mid-phase.
-- **An installed copy and a `--plugin-dir` copy collide.** If you work on the plugin and start Claude Code with `--plugin-dir <path>` to load a checkout of it, the installed copy loads too, and the two collide. Disable one: `claude plugin disable phases@sixoverground` while you use the checkout, then `claude plugin enable phases@sixoverground` after.
+- **An installed copy and a `--plugin-dir` copy collide.** If you work on the plugin and start Claude Code with `--plugin-dir <checkout>/plugins/phases` to load a checkout of it, the installed copy loads too, and the two collide. Disable one: `claude plugin disable phases@sixoverground` while you use the checkout, then `claude plugin enable phases@sixoverground` after.
 - **A cloud session does not load plugins you installed on your Mac**, so a plan you drive from both needs the plugin installed in each place. Install where the session runs.
 
 ## Keeping the session alive
@@ -133,7 +133,7 @@ cd ~/phases/acme-web && claude --remote-control
 
 The driver checks out phase branches, resets, rebases and force-pushes with leases. In your checkout that moves your working tree under you and can lose uncommitted work. In a runner's build directory it changes what the runner is building. A clone costs one `git clone` per repo. The driver keeps it tidy itself: after each phase merges it prunes the deleted remote branches and removes that phase's local branch, so `git branch` in the clone lists only work still in flight.
 
-If a CI runner runs on the same Mac, the [hygiene checklist](../skills/phase-planner/references/hygiene.md) has the rest: separate DerivedData for an Xcode build, a simulator the runner does not use, one job at a time on the runner.
+If a CI runner runs on the same Mac, the [hygiene checklist](../plugins/phases/skills/phase-planner/references/hygiene.md) has the rest: separate DerivedData for an Xcode build, a simulator the runner does not use, one job at a time on the runner.
 
 ## Tokens, and which identity posts what
 

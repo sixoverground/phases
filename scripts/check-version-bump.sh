@@ -3,7 +3,7 @@
 # Fails when the plugin changed but its version didn't.
 #
 # The marketplace serves this repo's default branch, so the version a consumer
-# actually installs is `.claude-plugin/plugin.json` on `main`. Not the tag, not
+# actually installs is `plugins/phases/.claude-plugin/plugin.json` on `main`. Not the tag, not
 # the release title. A tag reading v0.2.2 over a plugin.json still reading 0.1.0
 # installs as 0.1.0 and the plugin manager reports no update available, so the
 # release looks shipped from every angle except the only one that counts.
@@ -13,10 +13,12 @@
 # manager could not tell them apart, and installs sat months behind with nothing
 # reporting a problem.
 #
-# The guarded set is what a consumer actually receives: `skills/`, which is what
-# gets zipped, and `.claude-plugin/`, which the manager reads. Docs, CI and the
-# release scripts are exempt because none of them reach an install, and bumping
-# the version for a README typo would train you to bump it without thinking,
+# The guarded set is what a consumer actually receives, under `plugins/phases/`:
+# its `skills/`, which is what gets zipped, and its `.claude-plugin/`, which the
+# manager reads. The marketplace file at the root is guarded too, since it says
+# where the plugin is. Docs, CI and the release scripts are exempt because none
+# of them reach an install. The plugin's own README and LICENSE do, but only as
+# reading, and bumping the version for a README typo would train you to bump it without thinking,
 # which is the same failure wearing a different hat.
 #
 # Usage: scripts/check-version-bump.sh <base-ref>
@@ -28,7 +30,7 @@ base="${1:?usage: check-version-bump.sh <base-ref>}"
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
-manifest=".claude-plugin/plugin.json"
+manifest="plugins/phases/.claude-plugin/plugin.json"
 
 # Reads the "version" field without a jq dependency, so this runs the same way
 # on a runner and on a laptop that has never installed one.
@@ -38,10 +40,10 @@ read_version() {
 
 # Three dots: compare against the merge base, so unrelated commits landing on
 # main while the PR is open don't count as this PR's changes.
-changed="$(git diff --name-only "$base...HEAD" -- skills/ .claude-plugin/ || true)"
+changed="$(git diff --name-only "$base...HEAD" -- plugins/phases/skills/ plugins/phases/.claude-plugin/ .claude-plugin/ || true)"
 
 if [ -z "$changed" ]; then
-  echo "check-version-bump: no change under skills/ or .claude-plugin/, nothing to bump"
+  echo "check-version-bump: no change under the plugin's skills/ or .claude-plugin/, or the marketplace, nothing to bump"
   exit 0
 fi
 

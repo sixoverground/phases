@@ -4,6 +4,14 @@ Notable changes to phases, called claude-phases before 0.17.0. Format follows [K
 
 Because the skills are prose read by a model, a "patch" here can still change behaviour. Read the entry, not the number.
 
+## [0.19.0]
+
+### Ready for the plugin directory
+
+* **The plugin moved into `plugins/phases/`.** The plugin directory refuses scripts, CI files with credentials, and more than 500 KiB of text from an organization it has not verified, and it scanned the whole repository because the plugin sat at its root. The folder now holds only what installs: the skills, `.claude-plugin/` with `plugin.json` and the icon, a README of its own and the license. The marketplace file stays at the root and points at the folder, so `/plugin marketplace update sixoverground` and an update of `phases@sixoverground` carry an existing install across. Scripts, CI, docs and examples stay at the root. The zips on each release are built from the new folder and unpack exactly as before.
+* **The driver no longer reads `CLAUDE_PID`.** It found its own process for `Driver-Host` from that variable when set, and the directory refuses a skill that reads a `${CLAUDE_...}` variable. It now walks up to the nearest ancestor process named `claude`, which is what it already did when the variable was unset. `Driver-Host` lines are written the same way.
+* **`scripts/check-plugin-folder.sh` keeps the folder acceptable,** and the `Package skills` workflow runs it on every pull request: only Markdown, JSON and images, nothing that starts with `#!`, no text naming an image by path, no `${CLAUDE_...}` variable, and under 500 KiB of text. CONTRIBUTING.md has the rules.
+
 ## [0.18.0]
 
 ### YOLO starts off

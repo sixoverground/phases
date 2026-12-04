@@ -1,6 +1,6 @@
 ---
 name: phase-driver
-description: Execute a phased implementation plan from docs/plans/*.md. Pick the next phase, implement it, open a PR, watch CI and review, and merge when the gates pass. Use when asked to run, continue, resume, or drive the next phase of a plan, to check the status of a plan or its open phase PRs, or to merge, pause, skip, or re-plan a phase. Also use when a PR webhook, a watcher event or a check-in wakes the session and a plan file is present. This copy is phases 0.18.0.
+description: Execute a phased implementation plan from docs/plans/*.md. Pick the next phase, implement it, open a PR, watch CI and review, and merge when the gates pass. Use when asked to run, continue, resume, or drive the next phase of a plan, to check the status of a plan or its open phase PRs, or to merge, pause, skip, or re-plan a phase. Also use when a PR webhook, a watcher event or a check-in wakes the session and a plan file is present. This copy is phases 0.19.0.
 model: opus
 ---
 
@@ -112,12 +112,11 @@ The same-host row is the only way a heartbeat under 90 minutes is overridden wit
 
 `Driver-Host` records which process holds the plan: `<host> <pid> <start time>`, written in the same write as the claim, as in `Driver-Host: craigs-mbp.local 48542 Tue Nov 17 23:15:56 2026 UTC`. The start time is always in UTC and says so, because `ps` prints local time and two sessions on one machine can run with different `TZ` settings. The pid is the Claude Code session's own process, not the shell a command runs in, which is gone the moment the command ends. A plan written before this field, or a session that cannot name its process, has `-`.
 
-Find your own with this, which runs under macOS's bash 3.2 and on Linux. It prefers `CLAUDE_PID` when Claude Code sets it, otherwise the nearest ancestor named `claude`, and prints `-` when it finds neither:
+Find your own with this, which runs under macOS's bash 3.2 and on Linux. It walks up from the shell to the nearest ancestor process named `claude`, and prints `-` when there is none:
 
 ```sh
 pid=''; p=$$
 while [ -n "$p" ] && [ "$p" -gt 1 ]; do
-  if [ "$p" = "${CLAUDE_PID:-x}" ]; then pid=$p; break; fi
   case "$(ps -o comm= -p "$p" 2>/dev/null)" in *claude) pid=$p; break ;; esac
   p=$(ps -o ppid= -p "$p" 2>/dev/null | tr -d ' ')
 done

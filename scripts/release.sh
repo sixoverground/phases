@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Creates the tag and GitHub release for the version `.claude-plugin/plugin.json`
+# Creates the tag and GitHub release for the version `plugins/phases/.claude-plugin/plugin.json`
 # declares, if that version hasn't been released yet.
 #
 # The tag is DERIVED from the manifest rather than asserted next to it, which is
@@ -44,8 +44,8 @@ cd "$repo_root"
 
 command -v gh >/dev/null || { echo "release: 'gh' is not installed" >&2; exit 1; }
 
-version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' .claude-plugin/plugin.json | head -1)"
-[ -n "$version" ] || { echo "release: no version field in .claude-plugin/plugin.json" >&2; exit 1; }
+version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' plugins/phases/.claude-plugin/plugin.json | head -1)"
+[ -n "$version" ] || { echo "release: no version field in plugins/phases/.claude-plugin/plugin.json" >&2; exit 1; }
 
 tag="v$version"
 

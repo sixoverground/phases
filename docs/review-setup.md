@@ -127,7 +127,7 @@ identical content to the version on the repository's default branch.
 
 This is a security control, and a sensible one. Otherwise a PR author could edit the review workflow in their own PR to weaken or disable the review of that PR. The consequence is that **the PR which introduces the workflow is never reviewed by it**, and neither is any PR that modifies it. Reviews begin with the next PR after it merges.
 
-The trap: the job still concludes **`success`** in that state, having reviewed nothing. Don't read a green check on the introducing PR as confirmation the reviewer works. It only confirms the workflow parses. Verify on the *next* PR, and see [the configuration reference](../skills/phase-planner/references/configuration.md#review) for how the merge gate decides what counts as proof that a review happened.
+The trap: the job still concludes **`success`** in that state, having reviewed nothing. Don't read a green check on the introducing PR as confirmation the reviewer works. It only confirms the workflow parses. Verify on the *next* PR, and see [the configuration reference](../plugins/phases/skills/phase-planner/references/configuration.md#review) for how the merge gate decides what counts as proof that a review happened.
 
 ### Other authentication options
 
@@ -249,7 +249,7 @@ brew services start gitlab-runner
 env -i HOME="$HOME" PATH="<the PATH you set>" bash -lc 'command -v node codex codex-mr-review'
 ```
 
-The `--env` line becomes `environment = [...]` under the runner in `~/.gitlab-runner/config.toml`, where you can change it later. The last line runs the check the way a job will; it must print three paths. Seen in the first GitLab trial, on a Mac with Node from nvm and zsh as the login shell: `bash -lc` with launchd's `PATH` found none of them. Create the runner token under the project's **Settings > CI/CD > Runners** (or `POST /user/runners`) with a tag, and leave **Protected** off, as [hygiene](../skills/phase-planner/references/hygiene.md#gitlab) explains for any runner a phase MR's pipeline needs. Keep the runner user's `~/.codex/AGENTS.md` empty: the tool ignores Codex's `config.toml` but Codex still reads that file, and the tool warns when it has content.
+The `--env` line becomes `environment = [...]` under the runner in `~/.gitlab-runner/config.toml`, where you can change it later. The last line runs the check the way a job will; it must print three paths. Seen in the first GitLab trial, on a Mac with Node from nvm and zsh as the login shell: `bash -lc` with launchd's `PATH` found none of them. Create the runner token under the project's **Settings > CI/CD > Runners** (or `POST /user/runners`) with a tag, and leave **Protected** off, as [hygiene](../plugins/phases/skills/phase-planner/references/hygiene.md#gitlab) explains for any runner a phase MR's pipeline needs. Keep the runner user's `~/.codex/AGENTS.md` empty: the tool ignores Codex's `config.toml` but Codex still reads that file, and the tool warns when it has content.
 
 ### Add the job
 
@@ -297,7 +297,7 @@ Either way, the variable goes under **Settings > CI/CD > Variables**, marked **m
 
 **What `logins` is.** Your own username, the account `glab` is logged in as. It still keeps everyone else out: a marker or reviewer stamp typed by another account counts for nothing. What it no longer separates is the reviewer from anything else your account posts. With one account that is the same trust boundary as the account itself: the person who could type a marker is the person running the review.
 
-**What you will see on the merge request.** The findings, their threads and the summary note appear under your name. Each carries a hidden reviewer stamp, `<!-- phases:reviewer v=1 reviewer=codex -->`, which is how the driver knows they are the reviewer's. The driver's own notes carry its stamp, and your own comments carry none, so the [watcher](../skills/phase-driver/references/watching.md#gitlab) wakes for the reviewer's notes and for yours, and never for the driver's.
+**What you will see on the merge request.** The findings, their threads and the summary note appear under your name. Each carries a hidden reviewer stamp, `<!-- phases:reviewer v=1 reviewer=codex -->`, which is how the driver knows they are the reviewer's. The driver's own notes carry its stamp, and your own comments carry none, so the [watcher](../plugins/phases/skills/phase-driver/references/watching.md#gitlab) wakes for the reviewer's notes and for yours, and never for the driver's.
 
 **What it does and does not protect.** It protects the gate from everyone outside your account. It relies on the driver and the tool keeping to their stamps, rather than on the forge, to tell your account's three writers apart.
 
@@ -326,7 +326,7 @@ review:
 
 ### How the driver treats its findings
 
-By the same rules as a Codex review on GitHub, in [Answering a review](../skills/phase-driver/SKILL.md#answering-a-review). Nothing in them changes for this reviewer.
+By the same rules as a Codex review on GitHub, in [Answering a review](../plugins/phases/skills/phase-driver/SKILL.md#answering-a-review). Nothing in them changes for this reviewer.
 
 **Asking it to look again.** Post a note on the MR whose whole text is `@codex review`, from your own account, and a driver that is running answers it by starting a new merge request pipeline, which runs the review job on the current head. Nothing answers it when no driver is running: the note is plain text to GitLab, and the tool runs only in a pipeline. Retry the job from the MR's pipeline page instead.
 

@@ -31,7 +31,7 @@ The predecessor to this project, [cpm](https://github.com/sixoverground/claude-p
 
 Here it would break recovery. A status written inside a PR is invisible until that PR merges. A fresh session would see `Pending` for a phase that already has an open PR and start it again, producing duplicate branches and PRs for one phase.
 
-The driver therefore claims a phase before creating its branch, then records the PR immediately after opening it and before waiting. That ordering closes every crash window in the [recovery table](../skills/phase-planner/references/format.md#recovery).
+The driver therefore claims a phase before creating its branch, then records the PR immediately after opening it and before waiting. That ordering closes every crash window in the [recovery table](../plugins/phases/skills/phase-planner/references/format.md#recovery).
 
 ### The plan branch is not necessarily the default branch
 

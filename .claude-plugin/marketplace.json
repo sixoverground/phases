@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "phases",
-      "source": "./",
+      "source": "./plugins/phases",
       "description": "Break work into phases and let a Claude Code session build them one PR at a time, steered from anywhere."
     }
   ]

@@ -57,7 +57,7 @@ on:
     branches: [main]
     # Only the manifest. Every other push to main is not a release, and a job
     # that starts only to discover it has nothing to do is noise in the log.
-    paths: ['.claude-plugin/plugin.json']
+    paths: ['plugins/phases/.claude-plugin/plugin.json']
   workflow_dispatch:
 
 permissions:
