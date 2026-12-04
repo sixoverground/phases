@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+#
+# Fails if the plugin folder holds something the plugin directory refuses from
+# an organization it has not verified.
+#
+# The directory scans `plugins/phases/` on the first submission and again for
+# every version, so a script, an oversized skill or a path to the icon that
+# lands here blocks the next update from reaching anyone who installed from it.
+# The directory runs more checks than this one: passing here is necessary, not
+# sufficient. CONTRIBUTING.md, "What the plugin folder may hold", has the rules.
+#
+# Usage: scripts/check-plugin-folder.sh
+
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root/plugins/phases"
+
+failed=0
+limit=$((500 * 1024))
+total=0
+
+while IFS= read -r file; do
+  case "$file" in
+    *.md|*.json) ;;
+    *.png|*.jpg|*.jpeg|*.gif|*.webp|*.ico) continue ;;
+    LICENSE) ;;
+    *) echo "$file: not Markdown, JSON or an allowed image" >&2; failed=1; continue ;;
+  esac
+
+  if [ "$(head -c 2 "$file")" = '#!' ]; then
+    echo "$file: starts with #!" >&2; failed=1
+  fi
+
+  total=$((total + $(wc -c < "$file")))
+
+  if grep -nE '\.(png|jpe?g|gif|webp|ico)\b' "$file" | grep -vE 'https?://' >&2; then
+    echo "$file: names an image by path (above)" >&2; failed=1
+  fi
+
+  if grep -nF '${CLAUDE_' "$file" >&2; then
+    echo "$file: uses a \${CLAUDE_...} variable (above)" >&2; failed=1
+  fi
+done < <(find . -type f | sed 's|^\./||' | sort)
+
+if [ "$total" -ge "$limit" ]; then
+  echo "plugins/phases: $total bytes of text, over the directory's 500 KiB ($limit bytes)" >&2
+  failed=1
+fi
+
+if [ "$failed" -ne 0 ]; then
+  echo "check-plugin-folder: the plugin directory would refuse this folder (see above)" >&2
+  exit 1
+fi
+
+echo "check-plugin-folder: $total of $limit bytes of text, nothing the directory refuses"

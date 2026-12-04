@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Says whether the version `.claude-plugin/plugin.json` declares on main has
+# Says whether the version `plugins/phases/.claude-plugin/plugin.json` declares on main has
 # been released completely: its tag, its GitHub release, and one zip per skill.
 # Exits 0 when all three are there. Otherwise exits 1, naming what is missing
 # and the command that repairs it. Exits 2 when it cannot tell, such as when
@@ -22,13 +22,13 @@ repo="${1:-}"
 # Every read that decides the answer is checked on its own. A request that
 # fails must never look like an empty answer, or a failed listing of skills
 # would report a release with no zips as complete.
-manifest="$(gh api "repos/$repo/contents/.claude-plugin/plugin.json?ref=main" -H 'Accept: application/vnd.github.raw')" \
+manifest="$(gh api "repos/$repo/contents/plugins/phases/.claude-plugin/plugin.json?ref=main" -H 'Accept: application/vnd.github.raw')" \
   || { echo "check-release: could not read plugin.json on main of $repo" >&2; exit 2; }
 version="$(printf '%s\n' "$manifest" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -1)"
 [ -n "$version" ] || { echo "check-release: no version in plugin.json on main of $repo" >&2; exit 2; }
-skills="$(gh api "repos/$repo/contents/skills?ref=main" --jq '.[] | select(.type == "dir") | .name')" \
-  || { echo "check-release: could not list skills/ on main of $repo" >&2; exit 2; }
-[ -n "$skills" ] || { echo "check-release: no skill directories in skills/ on main of $repo" >&2; exit 2; }
+skills="$(gh api "repos/$repo/contents/plugins/phases/skills?ref=main" --jq '.[] | select(.type == "dir") | .name')" \
+  || { echo "check-release: could not list plugins/phases/skills/ on main of $repo" >&2; exit 2; }
+[ -n "$skills" ] || { echo "check-release: no skill directories in plugins/phases/skills/ on main of $repo" >&2; exit 2; }
 tag="v$version"
 repair="gh workflow run release.yml -R $repo --ref main"
 

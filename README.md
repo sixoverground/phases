@@ -1,4 +1,4 @@
-<img src=".claude-plugin/icon.png" alt="phases icon: a slanted P made of four bars" width="112">
+<img src="plugins/phases/.claude-plugin/icon.png" alt="phases icon: a slanted P made of four bars" width="112">
 
 # phases
 
@@ -177,7 +177,7 @@ CI is modelled as three separable capabilities rather than a list of vendors, so
 
 Review works the same way: Copilot, Codex, a Claude review workflow, humans only, several at once, or nobody. On GitLab a reviewer runs as a CI job and proves its review with a marker note, as the [review contract](docs/review-contract.md) defines; [`codex-mr-review`](https://github.com/sixoverground/codex-mr-review) does that for Codex. The reviewer may post from your own account or from one of its own: either works, and [the reviewer setup](docs/review-setup.md#the-token-one-account-or-two-identities) says when to pick which.
 
-See [the configuration reference](skills/phase-planner/references/configuration.md), and [profiles/](profiles/) for copy-paste starting points.
+See [the configuration reference](plugins/phases/skills/phase-planner/references/configuration.md), and [profiles/](profiles/) for copy-paste starting points.
 
 ## Where tests run
 
@@ -231,7 +231,7 @@ Uploading a skill whose name already exists replaces it, which is also how you u
 ```bash
 git clone https://github.com/sixoverground/phases
 mkdir -p ~/.claude/skills
-cp -r phases/skills/* ~/.claude/skills/
+cp -r phases/plugins/phases/skills/* ~/.claude/skills/
 ```
 
 Or copy the same directories into `.claude/skills/` in one repo. Many projects gitignore `.claude/`, in which case that copy won't survive a fresh clone.
@@ -239,7 +239,7 @@ Or copy the same directories into `.claude/skills/` in one repo. Many projects g
 ### Start a project
 
 1. Open a Claude Code session on your repo and say **"plan a project"**. `phase-planner` will interview you, inspect the repo, and write `docs/plans/<project>.md`.
-2. Work through [the hygiene checklist](skills/phase-planner/references/hygiene.md) it gives you.
+2. Work through [the hygiene checklist](plugins/phases/skills/phase-planner/references/hygiene.md) it gives you.
 3. Say **"run the next phase"**, from anywhere, including your phone.
 
 ## Project status
@@ -268,8 +268,8 @@ Treat the first plan you drive as a test, and read [SECURITY.md](SECURITY.md) be
 
 ## Documentation
 
-- [Plan file format](skills/phase-planner/references/format.md). Structure, status vocabulary, recovery.
-- [Configuration](skills/phase-planner/references/configuration.md). Every key, its default, and its off switch.
+- [Plan file format](plugins/phases/skills/phase-planner/references/format.md). Structure, status vocabulary, recovery.
+- [Configuration](plugins/phases/skills/phase-planner/references/configuration.md). Every key, its default, and its off switch.
 - [Reviewer setup](docs/review-setup.md). Managed Code Review, Actions, Copilot, Codex on GitHub or on GitLab, or none.
 - [Review contract](docs/review-contract.md). What a reviewer you build must post for the merge gate to read it.
 - [Running locally](docs/running-locally.md). Driving a plan from a terminal on your own Mac, with a watcher instead of webhooks.

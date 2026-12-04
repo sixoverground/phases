@@ -36,6 +36,12 @@ jobs:
       - name: Check skills are self-contained
         run: scripts/check-skills.sh
 
+      # The plugin directory rescans the plugin folder for every version, and
+      # refuses scripts, oversized text and paths to images from an
+      # organization it has not verified. See CONTRIBUTING.md.
+      - name: Check the plugin folder holds only what the directory takes
+        run: scripts/check-plugin-folder.sh
+
       - name: Build
         run: scripts/package-skills.sh
 

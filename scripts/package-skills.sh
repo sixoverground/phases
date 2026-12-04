@@ -5,7 +5,7 @@
 # That uploader wants a zip whose root is the skill's own directory, so the
 # archive must contain `phase-planner/SKILL.md`, not a bare `SKILL.md`. Zipping
 # from inside the skill directory produces the latter and the upload is
-# rejected, so this zips from `skills/` and names the directory instead.
+# rejected, so this zips from `plugins/phases/skills/` and names the directory instead.
 #
 # Usage: scripts/package-skills.sh [output-dir]   (default: dist/)
 
@@ -20,11 +20,11 @@ command -v zip >/dev/null || { echo "package-skills: 'zip' is not installed" >&2
 "$repo_root/scripts/check-skills.sh"
 
 # Resolved to an absolute path before the cd below, so a relative argument
-# stays relative to where you ran the script rather than to skills/.
+# stays relative to where you ran the script rather than to the skills folder.
 mkdir -p "${1:-$repo_root/dist}"
 out_dir="$(cd "${1:-$repo_root/dist}" && pwd)"
 
-cd "$repo_root/skills"
+cd "$repo_root/plugins/phases/skills"
 
 for skill in */; do
   skill="${skill%/}"

@@ -21,12 +21,12 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
-version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' .claude-plugin/plugin.json | head -1)"
-[ -n "$version" ] || { echo "check-skill-versions: no version field in .claude-plugin/plugin.json" >&2; exit 1; }
+version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' plugins/phases/.claude-plugin/plugin.json | head -1)"
+[ -n "$version" ] || { echo "check-skill-versions: no version field in plugins/phases/.claude-plugin/plugin.json" >&2; exit 1; }
 
 failed=0
 
-for file in skills/*/SKILL.md; do
+for file in plugins/phases/skills/*/SKILL.md; do
   description="$(sed -n 's/^description:[[:space:]]*//p' "$file" | head -1)"
   stated="$(printf '%s' "$description" | sed -n 's/.*This copy is phases \([^ ]*\)\.$/\1/p')"
 

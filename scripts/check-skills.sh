@@ -16,7 +16,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$repo_root/skills"
+cd "$repo_root/plugins/phases/skills"
 
 failed=0
 
@@ -36,7 +36,7 @@ while IFS= read -r file; do
     resolved="$(cd "$(dirname "$file")" && printf '%s' "$(realpath -m "$path")")"
 
     case "$resolved" in
-      "$repo_root/skills/$skill"/*) ;;
+      "$repo_root/plugins/phases/skills/$skill"/*) ;;
       *) echo "$file: link escapes the skill: $target" >&2; failed=1; continue ;;
     esac
 
