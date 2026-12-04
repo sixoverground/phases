@@ -217,7 +217,7 @@ A plan branch that isn't the default branch often sidesteps this entirely, since
 | Field | Meaning |
 |---|---|
 | `Driver` | `running` normally; `paused` finishes the current step and starts nothing new; `idle` when the plan is complete |
-| `YOLO` | `on`: the driver merges once gates pass. `off`: you merge, and the driver does everything else. Toggled at runtime |
+| `YOLO` | `on`: the driver merges once gates pass. `off`: you merge, and the driver does everything else. Toggled at runtime. A new plan starts `off`, and a missing line or any value but `on` reads as `off` |
 | `Driver-ID` | Random token identifying the driver instance holding the plan. See below |
 | `Driver-Host` | `<host> <pid> <start time> UTC` of the Claude Code process holding the plan, written with the claim. The start time is in UTC, so sessions with different time zones agree on it. `-` when unknown, and what a plan without the field reads as. Lets a later session on the same machine see that the holder has died |
 | `Active` | One entry per in-flight phase. A list, so several repos can be in flight at once |

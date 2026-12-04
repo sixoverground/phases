@@ -4,6 +4,14 @@ Notable changes to phases, called claude-phases before 0.17.0. Format follows [K
 
 Because the skills are prose read by a model, a "patch" here can still change behaviour. Read the entry, not the number.
 
+## [0.18.0]
+
+### YOLO starts off
+
+* **A new plan starts with `YOLO: off`.** The planner already said to default it off, but the plan template it copies from said `on`, so plans came out with unattended merging on. The template now says `off`, and the driver asks you to merge each phase until a person says `yolo on`.
+* **The driver reads a missing `YOLO` line, or any value but `on`, as off.** Unattended merging happens only where a person or the planner wrote `on`. A plan already in flight with `YOLO: on` is unchanged.
+* **The README says where the plugin runs and what it acts with:** a Claude Code session on a repository it can push to, with that session's own forge access, talking only to the forge and any tools you configure.
+
 ## [0.17.1]
 
 ### An icon
