@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="icon-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2232"/><stop offset="1" stop-color="#0B101C"/></linearGradient>
+    <filter id="icon-sh" x="-25%" y="-60%" width="150%" height="260%"><feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#000000" flood-opacity="0.30"/><feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#000000" flood-opacity="0.45"/></filter>
+    <linearGradient id="icon-g0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6be29f"/><stop offset="0.45" stop-color="#2BD576"/><stop offset="1" stop-color="#1d9150"/></linearGradient><linearGradient id="icon-g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6be29f"/><stop offset="0.45" stop-color="#2BD576"/><stop offset="1" stop-color="#1d9150"/></linearGradient><linearGradient id="icon-g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6be29f"/><stop offset="0.45" stop-color="#2BD576"/><stop offset="1" stop-color="#1d9150"/></linearGradient><linearGradient id="icon-g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6886b"/><stop offset="0.45" stop-color="#F2552C"/><stop offset="1" stop-color="#a53a1e"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#icon-bg)"/>
+  <g transform="translate(512 512) skewX(-14) translate(-512 -512) translate(-24 0)">
+    <path d="M294 230 H672 A120 120 0 0 1 792 350 V336 A14 14 0 0 1 778 350 H294 A14 14 0 0 1 280 336 V244 A14 14 0 0 1 294 230 Z" fill="url(#icon-g0)" filter="url(#icon-sh)"/>
+<rect x="300" y="242" width="400" height="8" rx="3" fill="#ffffff" opacity="0.30"/>
+<path d="M294 378 H480 A14 14 0 0 1 494 392 V484 A14 14 0 0 1 480 498 H294 A14 14 0 0 1 280 484 V392 A14 14 0 0 1 294 378 Z" fill="url(#icon-g1)" filter="url(#icon-sh)"/>
+<rect x="300" y="390" width="174" height="8" rx="3" fill="#ffffff" opacity="0.30"/>
+<path d="M612 378 H778 A14 14 0 0 1 792 392 V484 A14 14 0 0 1 778 498 H612 A14 14 0 0 1 598 484 V392 A14 14 0 0 1 612 378 Z" fill="url(#icon-g1)" filter="url(#icon-sh)"/>
+<rect x="618" y="390" width="154" height="8" rx="3" fill="#ffffff" opacity="0.30"/>
+<path d="M294 526 H778 A14 14 0 0 1 792 540 V526 A120 120 0 0 1 672 646 H294 A14 14 0 0 1 280 632 V540 A14 14 0 0 1 294 526 Z" fill="url(#icon-g2)" filter="url(#icon-sh)"/>
+<rect x="300" y="538" width="472" height="8" rx="3" fill="#ffffff" opacity="0.30"/>
+<path d="M294 674 H480 A14 14 0 0 1 494 688 V780 A14 14 0 0 1 480 794 H294 A14 14 0 0 1 280 780 V688 A14 14 0 0 1 294 674 Z" fill="url(#icon-g3)" filter="url(#icon-sh)"/>
+<rect x="300" y="686" width="174" height="8" rx="3" fill="#ffffff" opacity="0.30"/>
+  </g>
+</svg>
