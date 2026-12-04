@@ -4,6 +4,8 @@
 
 Plan a large change as a series of small pull requests, then let a Claude Code session build and drive them one at a time. You can monitor, pause, or redirect the work from any Claude client, including your phone.
 
+It needs a Claude Code session on a GitHub repository, or a GitLab project, that it can push to; a chat with no repository gives it nothing to drive. It acts with that session's own access, the GitHub access of a cloud session or `gh` and `glab` logged in as you on your own machine, and talks only to your forge and any tools you configure, such as a review command. Nothing merges without you until you say `yolo on`.
+
 ```
    docs/plans/my-app.md              a Claude Code session               GitHub or GitLab
   ┌──────────────────────┐          ┌────────────────────────┐          ┌──────────────┐
@@ -47,9 +49,9 @@ It asks what you're building, inspects the repository to understand its CI and r
 
 It implements the first phase, opens a PR, and waits. When CI fails or a reviewer comments, the session wakes, responds, and pushes a fix. Once the merge gates pass, it merges or asks you to merge, then starts the next phase.
 
-**4. Steer it from anywhere.** `status`, `why`, `pause`, `yolo off`, `skip phase 3`, `merge now`.
+**4. Steer it from anywhere.** `status`, `why`, `pause`, `yolo on`, `yolo off`, `skip phase 3`, `merge now`.
 
-That is the loop. Start with YOLO off while you learn how the driver behaves in your repository. Read [Security](SECURITY.md) before allowing unattended merges.
+That is the loop. YOLO starts off, so the driver asks you to merge each PR until you say `yolo on`. Leave it off while you learn how the driver behaves in your repository, and read [Security](SECURITY.md) before you turn it on.
 
 ---
 
@@ -75,7 +77,7 @@ A regular cloud session also remains conversational. You can ask what it is wait
 1. **Plan.** `phase-planner` inspects your repositories, proposes configuration from the evidence it finds, and writes `docs/plans/<project>.md`: a table with one PR-sized row per phase.
 2. **Run.** Tell a Claude Code session "run the next phase". `phase-driver` picks the first `Pending` phase, branches, implements it, verifies it, and opens a PR.
 3. **Watch.** It subscribes to the PR, or in a local session arms a watcher that polls it, and ends its turn. CI failures and review comments wake it; it fixes them and pushes.
-4. **Merge.** With YOLO on, it squash-merges once the gates pass and deletes the branch. With YOLO off it pings you and waits while you merge from your phone, merging nothing and deleting nothing itself.
+4. **Merge.** With YOLO on, which you turn on yourself, it squash-merges once the gates pass and deletes the branch. With YOLO off it pings you and waits while you merge from your phone, merging nothing and deleting nothing itself.
 5. **Continue.** Either way, the merge advances the plan and the next phase starts. Repeat until done.
 
 At any point, from anywhere: `status`, `why`, `pause`, `yolo off`, `skip phase 4`, `smaller`, `merge now`.
@@ -107,6 +109,8 @@ YOLO controls who presses the merge button. It does not disable CI or review gat
 
 - **On.** The driver merges once the gates pass, then starts the next phase.
 - **Off.** The driver does everything else, then pings you with the PR link and waits.
+
+A new plan starts with YOLO off.
 
 The next phase continues after a merge either way. If you merge from GitHub with YOLO off, the driver notices and moves on. Turning YOLO off adds a human merge checkpoint without making you operate the rest of the pipeline.
 

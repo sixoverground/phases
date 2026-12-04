@@ -112,7 +112,7 @@ This plan is executed by the `phase-driver` skill, and nothing in this file stan
 ## Driver State
 
 - Driver: idle
-- YOLO: on
+- YOLO: off
 - Driver-ID: -
 - Driver-Host: -
 - Active: -

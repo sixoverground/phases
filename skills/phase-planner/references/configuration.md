@@ -385,6 +385,8 @@ YOLO controls exactly one thing: **who presses merge.**
 | Open the integration PR, the implicit final milestone, unless `integration_pr: false` | driver | nobody |
 | **Merge a milestone PR**, explicit or implicit | **you** | **you** |
 
+**A new plan starts with YOLO off.** The planner writes `off`, and the driver reads a missing or unrecognised value as `off`, so unattended merging happens only once a person says `yolo on`. Per-repo `yolo: false` can still pin a repo off after that.
+
 **The next phase always continues after a merge, in both modes.** Merge from the GitHub mobile app with YOLO off and the driver notices, records it, and starts whatever that unblocks. Turning YOLO off buys a review checkpoint, not a manual pipeline.
 
 **YOLO also decides where UAT checklists go.** With it off, every PR carries its own phase's manual-test checklist, because you're there to read it. With it on, phases merge unattended and UAT is deferred to a single comprehensive test script on the **integration PR** the driver opens when the plan completes, or on the final phase's PR where phases already target the default branch and no integration PR exists. Toggling mid-plan is safe. `UAT-pending` in Driver State tracks what hasn't reached a human, so switching off mid-plan hands you the backlog along with the current phase. See [When UAT reaches a human](format.md#when-uat-reaches-a-human).
