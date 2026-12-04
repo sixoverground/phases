@@ -41,7 +41,7 @@ The driver reads pull request comments, review threads and CI logs, which people
 - [README](https://github.com/sixoverground/phases#readme): how it works, the merge gate, YOLO, multi-repo plans and other ways to install
 - [Running locally](https://github.com/sixoverground/phases/blob/main/docs/running-locally.md): a session on your own machine, and GitLab
 - [Review setup](https://github.com/sixoverground/phases/blob/main/docs/review-setup.md): wiring a reviewer into the merge gate
-- [Security](https://github.com/sixoverground/phases/blob/main/SECURITY.md)
+- [Security](https://github.com/sixoverground/phases/blob/main/SECURITY.md) and [Privacy](https://github.com/sixoverground/phases/blob/main/PRIVACY.md)
 - [Changelog](https://github.com/sixoverground/phases/blob/main/CHANGELOG.md)
 
 ## License

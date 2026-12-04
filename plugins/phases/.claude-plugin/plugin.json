@@ -1,13 +1,16 @@
 {
   "name": "phases",
   "description": "Break work into phases and let a Claude Code session build them one pull request at a time, on GitHub or GitLab, steered from anywhere.",
-  "version": "0.19.1",
+  "version": "0.19.2",
   "author": {
     "name": "Craig Phares",
     "url": "https://github.com/sixoverground"
   },
   "homepage": "https://github.com/sixoverground/phases",
   "repository": "https://github.com/sixoverground/phases",
+  "documentationUrl": "https://github.com/sixoverground/phases#readme",
+  "supportUrl": "https://github.com/sixoverground/phases/issues",
+  "privacyPolicyUrl": "https://github.com/sixoverground/phases/blob/main/PRIVACY.md",
   "license": "MIT",
   "keywords": [
     "planning",
