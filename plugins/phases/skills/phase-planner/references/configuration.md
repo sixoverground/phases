@@ -290,10 +290,12 @@ What separates them is the reviewer's own contract. Smart detect reviews every P
 ```yaml
 review:
   local:
-    command: "codex-mr-review review --base {base} --head {head} --dry-run"
+    command: "<tool> --base {base} --head {head}"
 ```
 
-**It must be a command that prints findings and posts nothing.** A command that posts would put a review, or a review marker, on the change request from a local run, and could satisfy gate 6 with no review in CI. `codex-mr-review` posts unless it is given `--dry-run`, so the documented line always carries it. Add `--format json` for machine-readable output.
+**The person names the command.** Which reviewer runs on their machine is theirs to choose, so the planner never picks a tool, never checks which ones are installed, and writes the line it is given. [Review setup](https://github.com/sixoverground/phases/blob/main/docs/review-setup.md) shows one.
+
+**It must be a command that prints findings and posts nothing.** A command that posts would put a review, or a review marker, on the change request from a local run, and could satisfy gate 6 with no review in CI. Many review tools post unless told not to, through a flag such as a dry run; the line must carry it.
 
 What it is for: fixing what the real reviewer would find before the push, so a round is not spent on it. What it is not: a review. It never counts as a reviewed head, never satisfies gate 6, and posts nothing but the driver's own stamped disclosure of what it found and what was done. It runs **once per push**, before every push of a phase branch and every fix push to a milestone PR, never before the preparation or the push that opens a milestone PR, and never again over its own fixes, which is the cap that keeps it from looping where `stuck.max_review_rounds` cannot see it. There is no `required` setting: a session where the command is missing or fails skips the pass, says so, and pushes.
 
@@ -310,7 +312,7 @@ All seven are first-class, and they compose. Require Copilot *and* a Claude chec
 | **GitHub Copilot** | `required: [{ logins: ["copilot-pull-request-reviewer", "github-copilot", "copilot"] }]` | Enable the "Review new pushes" ruleset so anchors track the head |
 | **OpenAI Codex** | `required: [{ logins: ["chatgpt-codex-connector"], rereview: optional }]` | Reviews as a GitHub App with inline comments. On **smart detect** it reviews once and may skip later pushes, which is what `rereview: optional` is for. If it is set to review every push, drop the key and take the stronger default |
 | **Any reviewer that emits the contract** | `required: [{ marker: "<name>", logins: ["<its account>"] }]` | A self-hosted reviewer that posts the [review contract](https://github.com/sixoverground/phases/blob/main/docs/review-contract.md)'s marker after every review. Pin `logins` to the account it posts as. `proof` and `rereview` don't apply |
-| **GitLab with a local Codex review** | `required: [{ marker: "codex", logins: ["<the account the review token posts as>"] }]` | A CI job runs Codex on your own runner and posts the marker. The only reviewer setup mapped on GitLab. The review token is its own identity, or, from `codex-mr-review` 0.2.0, the driver's own account. See review-setup.md for both. Profile: `profiles/review-codex-local.yml` |
+| **GitLab with a local Codex review** | `required: [{ marker: "codex", logins: ["<the account the review token posts as>"] }]` | A CI job runs Codex on your own runner and posts the marker. The only reviewer setup mapped on GitLab. The review token is its own identity, or the driver's own account where the reviewer meets review contract 1.1. See review-setup.md for both. Profile: `profiles/review-codex-local.yml` |
 | **Humans only, or nobody** | `required: []` | Gates for `CHANGES_REQUESTED` and thread resolution still apply to human reviews |
 
 See [review-setup.md](https://github.com/sixoverground/phases/blob/main/docs/review-setup.md) for the full walkthrough of each.
