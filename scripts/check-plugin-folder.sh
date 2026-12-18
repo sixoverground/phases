@@ -54,14 +54,6 @@ while IFS= read -r file; do
   fi
 done < <(find . -type f | sed 's|^\./||' | sort)
 
-# Text anywhere in the repository that points at the plugin's icon makes the
-# directory count the icon as an image the plugin uses, not as its icon. The
-# README's header uses its own copy, docs/brand/icon.png.
-if git -C "$repo_root" grep -n 'plugins/phases/\.claude-plugin/icon' -- . ':!scripts/check-plugin-folder.sh' >&2; then
-  echo "text outside the plugin points at its icon (above); use docs/brand/icon.png" >&2
-  failed=1
-fi
-
 if [ "$total" -ge "$limit" ]; then
   echo "plugins/phases: $total bytes of text, over the directory's 500 KiB ($limit bytes)" >&2
   failed=1

@@ -4,13 +4,6 @@ Notable changes to phases, called claude-phases before 0.17.0. Format follows [K
 
 Because the skills are prose read by a model, a "patch" here can still change behaviour. Read the entry, not the number.
 
-## [0.19.4]
-
-### Nothing points at the icon
-
-* **The README's header image is its own copy, `docs/brand/icon.png`,** not the plugin's `icon.png`, and the 0.17.1 entry no longer names the icon's path. The plugin directory refused 0.19.3 because text pointed at the plugin's icon, which makes it count the icon as an image the plugin uses. The icon itself is unchanged. Nothing in the skills changed.
-* **`scripts/check-plugin-folder.sh` fails on any text in the repository that points at the plugin's icon.**
-
 ## [0.19.3]
 
 ### The skills name no third-party tool
@@ -55,7 +48,7 @@ Because the skills are prose read by a model, a "patch" here can still change be
 
 ### An icon
 
-* **The plugin has an icon:** a forward-slanted P made of four bars, three green and a red-orange foot, on a dark tile. It is 1024 px square, which clears the `ICON_MISSING` warning from `claude plugin validate --strict`. The vector source is `docs/brand/p-mark.svg`. Nothing in the skills changed.
+* **The plugin has an icon,** `.claude-plugin/icon.png`: a forward-slanted P made of four bars, three green and a red-orange foot, on a dark tile. It is 1024 px square, which clears the `ICON_MISSING` warning from `claude plugin validate --strict`. The vector source is `docs/brand/p-mark.svg`. Nothing in the skills changed.
 
 ## [0.17.0]
 

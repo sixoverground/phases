@@ -1,4 +1,4 @@
-<img src="docs/brand/icon.png" alt="phases icon: a slanted P made of four bars" width="112">
+<img src="plugins/phases/.claude-plugin/icon.png" alt="phases icon: a slanted P made of four bars" width="112">
 
 # phases
 
