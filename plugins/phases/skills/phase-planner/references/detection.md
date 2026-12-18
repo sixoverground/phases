@@ -140,15 +140,15 @@ Read, in this order:
 
 ## A local pass before each push → `review.local`
 
-Propose `review.local` when the repo's required reviewer is Codex (`chatgpt-codex-connector`), so the local pass runs the same kind of review the PR will get, **and** `codex-mr-review --version` succeeds on the planning machine, as the Xcode row below probes `xcodebuild`. Propose exactly:
+Offer `review.local` when the repo has a required reviewer, so a review can run on this machine before each push. Never propose a tool, and never run one to see whether it is installed: which reviewer runs on the person's machine is theirs to choose. Ask whether they want one, and if so, for the command:
 
 ```yaml
 review:
   local:
-    command: "codex-mr-review review --base {base} --head {head} --dry-run"
+    command: "<their command, with {base} and {head} where the range goes>"
 ```
 
-Never a line without `--dry-run`: without it the tool posts its review and marker, and a local run would pass gate 6. Say three things in the findings: it is a property of this machine, so a session where the command is missing skips the pass and says so; it adds one Codex run per push; and it never stands in for the real reviewer. Where the command is absent, propose nothing and mention the option in a sentence.
+Write the line they give. Before writing it, ask whether it posts anything to the change request; a tool that posts by default needs its print-only flag, such as a dry run, on the line, because a local run that posts its review and marker would pass gate 6. Say three things in the findings: it is a property of this machine, so a session where the command is missing skips the pass and says so; it adds one review run per push; and it never stands in for the real reviewer. Where they decline, leave it unset.
 
 ## Toolchain → `verify`
 

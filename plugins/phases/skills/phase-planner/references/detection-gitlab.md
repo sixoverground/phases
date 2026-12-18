@@ -158,36 +158,33 @@ Read the notes on the same recent MRs, and look for the marker line, `<!-- phase
 glab api --hostname <host> --paginate "projects/<P>/merge_requests/<iid>/notes?per_page=100"
 ```
 
-Read `body`, `author.username`, `system` and `type`. Then look in the CI file's `merged_yaml` and `includes` for the job that posts it: a real job, not a hidden template, read as resolved by [Resolve each job before reading it](#resolve-each-job-before-reading-it). An included template such as `codex-mr-review`'s usually defines the job through `extends`, so its rules and tags are the inherited ones.
+Read `body`, `author.username`, `system` and `type`. Then look in the CI file's `merged_yaml` and `includes` for the job that posts it: a real job, not a hidden template, read as resolved by [Resolve each job before reading it](#resolve-each-job-before-reading-it). A job from an included template usually comes through `extends`, so its rules and tags are the inherited ones.
 
-**Recognising `codex-mr-review`**, the local Codex reviewer set up as [GitLab with a local Codex review](https://github.com/sixoverground/phases/blob/main/docs/review-setup.md#gitlab-with-a-local-codex-review) describes. A real job is its reviewer job when any of these holds:
-
-- the project's `includes` has a `remote` or `project` entry for `templates/codex-review.gitlab-ci.yml` in `sixoverground/codex-mr-review`, and the job is the template's `codex-review` or `extends` its hidden `.codex-review`
-- the job's resolved `script` runs `codex-mr-review review`
+**Recognising the reviewer's job.** Which tool reviews is the project's choice, so recognise the job by what it does, never by a tool's name: a real job whose resolved `script` runs a review of the merge request, usually in a stage or under a name that says review. [GitLab with a local Codex review](https://github.com/sixoverground/phases/blob/main/docs/review-setup.md#gitlab-with-a-local-codex-review) describes one such setup. Where more than one job could be it, or none clearly is, ask which job posts the marker.
 
 **Read the reviewer's name and its author off a real note, never from the CI file alone.** On a marker note, the name is the marker's `reviewer=` value and the author is the note's `author.username`. Those two go into the entry as read, and the findings say which MR and note they came from:
 
 ```
-  reviewer         codex marker on !41 and !43, posted by project_123_bot_4f2a; codex-review job from the codex-mr-review template
+  reviewer         codex marker on !41 and !43, posted by project_123_bot_4f2a; codex-review job in .gitlab-ci.yml
 ```
 
-With the job and no marker note yet, the name the job will post is `CODEX_MR_REVIEW_REVIEWER` as the job resolves it, `codex` when nothing overrides the template's default. Propose it, and say it is read from the CI file and unconfirmed.
+With the job and no marker note yet, read the name the job will post from its resolved script and variables where they set one, and otherwise ask. Propose it, and say it is read from the CI file and unconfirmed.
 
 **Which account the reviewer posts as: propose what the notes show, never assume.** Two arrangements are supported, as [the reviewer setup](https://github.com/sixoverground/phases/blob/main/docs/review-setup.md#the-token-one-account-or-two-identities) describes: (a) the reviewer on the person's own personal access token, so it shares the account the driver acts as, and (b) the reviewer on its own identity, a project access token or a bot user. Compare each marker note's `author.username` with the account the planner acts as, `glab api --hostname <host> user`, field `username`, case-insensitively:
 
 - **Marker notes by another account: arrangement (b).** `logins` is that account, read off the notes. Call the setup two identities in the findings.
-- **Marker notes by the account the planner acts as: arrangement (a).** `logins` is that account. Say in the findings that the reviewer shares the person's account, and that this works because a reviewer meeting review contract 1.1, such as `codex-mr-review` 0.2.0 or later, stamps its notes. If those notes carry no `<!-- phases:reviewer` stamp, the tool is older than that: warn, because the driver will read every finding as the person's own thread.
+- **Marker notes by the account the planner acts as: arrangement (a).** `logins` is that account. Say in the findings that the reviewer shares the person's account, and that this works because a reviewer meeting review contract 1.1 stamps its notes. If those notes carry no `<!-- phases:reviewer` stamp, the reviewer predates that contract: warn, because the driver will read every finding as the person's own thread.
 - **A reviewer job and no marker note yet.** The CI file cannot show whose token it holds, so **ask** which arrangement it is, with both as the options. Help the answer with what the API gives, each marked as inferred:
   - the namespace's plan, `glab api --hostname <host> namespaces/<namespace id>`, field `plan`, where the instance reports one: on gitlab.com, `free` means no project access tokens
   - the acting role, read as [Permissions](#permissions--plan_writes-and-whether-yolo-can-merge) says: the higher of `permissions.project_access.access_level` and `permissions.group_access.access_level` from `glab api --hostname <host> projects/<P>`, since a role inherited through a group shows only in the second (40 is Maintainer, 50 Owner). A project access token needs one of those two on a self-managed instance
 
-  On (a), fill `logins` with the acting account. On (b), leave the placeholder and say the first phase MR's marker note will show the username. Fill `logins` only on that evidence or the person's yes, never on a guess. A job whose script runs another reviewer through `.codex-review`, as the setup's **Another reviewer through the same job** describes, posts the name its own script passes: read it there, or from its first note, and never assume `codex`.
+  On (a), fill `logins` with the acting account. On (b), leave the placeholder and say the first phase MR's marker note will show the username. Fill `logins` only on that evidence or the person's yes, never on a guess. Read the name a job posts from its own script, or from its first note, and never assume one.
 
 | Observed | Set |
 |---|---|
 | Marker notes for one reviewer name, by one account that is not the planner's | `required: [{ marker: "<name>", logins: ["<that account>"] }]`, arrangement (b). Read the account off the notes; list only it |
 | Marker notes for one reviewer name, by the account the planner acts as | The same entry with that account in `logins`, arrangement (a), and the findings say the reviewer shares the person's account. Warn if the notes carry no reviewer stamp |
-| A reviewer job in the CI file (for example `codex-review`, from the `codex-mr-review` CI template) but no marker on any MR yet | The `marker` entry with the name the job will post, as above, and a line in the findings saying no MR has shown a marker yet and the first phase MR will confirm it. Ask which arrangement, with the tier and role read as above; fill `logins` only on (a) |
+| A reviewer job in the CI file but no marker on any MR yet | The `marker` entry with the name the job will post, as above, and a line in the findings saying no MR has shown a marker yet and the first phase MR will confirm it. Ask which arrangement, with the tier and role read as above; fill `logins` only on (a) |
 | Marker notes, and the reviewer job does not run by itself on an MR into `target_branch` (its rules, a manual `when`, or a missing `needs`) | Refuse, by the trigger filters above. The markers came from MRs into another branch, or from someone playing the job |
 | Neither a marker nor a job that could post one | No `marker` entry. Configuring one is refused in `SKILL.md` §3, and the refusal points at [GitLab with a local Codex review](https://github.com/sixoverground/phases/blob/main/docs/review-setup.md#gitlab-with-a-local-codex-review) as the way to set one up |
 | People review, approve or request changes | `required: []`, and say that gates 4 and 5 still apply to them. Gate 4 depends on the instance: requesting changes is a Premium and Ultimate feature from GitLab 17.2 |
@@ -215,15 +212,7 @@ The same as [`detection.md`](detection.md#release-conventions--milestoneprepare)
 
 ## A local pass before each push → `review.local`
 
-Propose `review.local` when the repo's reviewer is `codex-mr-review`, the `marker` entry recognised above, **and** `codex-mr-review --version` succeeds on the planning machine, as the Xcode row below probes `xcodebuild`. Propose exactly:
-
-```yaml
-review:
-  local:
-    command: "codex-mr-review review --base {base} --head {head} --dry-run"
-```
-
-Never a line without `--dry-run`: without it the tool posts its review and marker, and a local run would pass gate 6. Say three things in the findings: it is a property of this machine, so a session where the command is missing skips the pass and says so; it adds one Codex run per push; and it never stands in for the real reviewer. Where the command is absent, propose nothing and mention the option in a sentence.
+The same as [`detection.md`](detection.md#a-local-pass-before-each-push--reviewlocal): offer it when the project has a `marker` reviewer, never propose or probe for a tool, and write the command the person gives, with its print-only flag.
 
 ## Toolchain → `verify`
 

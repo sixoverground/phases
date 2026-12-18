@@ -4,6 +4,15 @@ Notable changes to phases, called claude-phases before 0.17.0. Format follows [K
 
 Because the skills are prose read by a model, a "patch" here can still change behaviour. Read the entry, not the number.
 
+## [0.19.3]
+
+### The skills name no third-party tool
+
+* **The planner no longer proposes or probes for a review tool.** It used to run `codex-mr-review --version` on your machine and, when that worked, propose a `review.local` line built on it. Which reviewer runs on your machine is yours to choose, so it now asks whether you want a local review before each push and writes the command you give it, after asking whether it posts anything. [Review setup](docs/review-setup.md#a-local-pass-before-each-push) has the `codex-mr-review` line to give it.
+* **The GitLab planner recognises a reviewer job by what it does,** a job that reviews the merge request, not by the `codex-mr-review` template's name, and asks which job posts the marker where it cannot tell. It reads the reviewer name off the job or its first note, and no longer assumes `codex`.
+* **The driver's example `review.local` line is generic,** and it runs the line as the person wrote it. If a run shows the command posted to the change request anyway, it marks the row `Blocked` and tells the person, since a posted marker could pass gate 6 for a head no reviewer saw.
+* The plugin directory refused 0.19.2 for behavior it lets through only after a person looks, which includes running a little-known package. This removes the one place the skills ran a package of their own choosing.
+
 ## [0.19.2]
 
 ### Links for the directory listing
