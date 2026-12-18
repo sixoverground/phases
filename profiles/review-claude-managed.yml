@@ -10,7 +10,7 @@ review:
   # The account its review comments come from, read off a real one. A check
   # entry trusts no account, so without this its findings are reported to you
   # rather than answered.
-  trusted: ["claude"]
+  trusted: ["claude[bot]"]   # [bot] matters: a plain "claude" would be a user account
 
 # Its check run always concludes `neutral` by design so it can never block a
 # merge through branch protection. That is handled: `neutral` passes the

@@ -374,7 +374,7 @@ So the core's three classes come out as:
 
 A note the driver wrote before it stamped its notes reads as a person's, which errs toward a wake and an open thread, as the core says.
 
-**Whether the author is trusted** is the core's [Who may direct the driver](gates.md#who-may-direct-the-driver), read off `notes[0].author.username` against the username `glab` acts as, every `review.required` entry's `logins`, and `review.trusted`, compared the same way. An account with `bot: true` in none of them is an outsider.
+**Whether the author is trusted** is the core's [Who may direct the driver](gates.md#who-may-direct-the-driver), read off `notes[0].author.username` against the username `glab` acts as, every `review.required` entry's `logins`, and `review.trusted`. On GitLab one username names one account, bot or user, so the username alone decides, compared exactly as above, and no `[bot]` suffix applies. An account with `bot: true` in none of them is an outsider.
 
 ### Gate 6: reviewer
 

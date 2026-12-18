@@ -13,7 +13,7 @@ review:
   # entry trusts no account, so without this its findings are reported to you
   # rather than answered. claude[bot] for the Claude GitHub app; a workflow
   # posting with GITHUB_TOKEN comments as github-actions[bot].
-  trusted: ["claude"]
+  trusted: ["claude[bot]"]   # [bot] matters: a plain "claude" would be a user account
 
 # Why proof: completed rather than the stricter default.
 #

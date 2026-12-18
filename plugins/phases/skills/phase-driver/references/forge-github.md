@@ -99,7 +99,7 @@ So a thread is **a reviewer's** when its first comment carries no driver stamp a
 
 A comment the driver wrote before it stamped its comments reads as a person's, which errs toward a wake and an open thread, as the core says.
 
-**Whether the author is trusted** is the core's [Who may direct the driver](gates.md#who-may-direct-the-driver), read off the same login, compared the same way, against the driver's account, every `review.required` entry's `logins`, and `review.trusted`. A `Bot` account in none of them is an outsider: GitHub calling an account a bot makes its thread a reviewer's for resolving, not its comments something to act on. The same test applies to a review's author for gate 4, and to the author of a top-level PR comment.
+**Whether the author is trusted** is the core's [Who may direct the driver](gates.md#who-may-direct-the-driver), which matches an account by its login **and its kind**. The kind is the type above: `Bot`, or anything else for a user. Take it from the type, never from the spelling, since GraphQL gives a bot's login without `[bot]` and REST with it: strip the suffix from the author's login, then compare login and kind against the driver's account, every `review.required` entry's `logins`, and `review.trusted`. A `Bot` account in none of them is an outsider: GitHub calling an account a bot makes its thread a reviewer's for resolving, not its comments something to act on. The same test applies to a review's author for gate 4, and to the author of a top-level PR comment.
 
 ### Gate 6: reviewer
 
