@@ -135,6 +135,8 @@ It keeps its snapshots in a directory named for the plan under `$TMPDIR`, one fi
 - **A stamp typed by another account.** It hides nothing: the stamp counts only from the driver's own account.
 - **A comment that merely mentions the stamp**, in a sentence or a code span. The test is for the stamp on a line of its own.
 
+A wake is not a request. Anyone who can comment can wake the session, through this watcher, whose line carries none of their text, or through a subscription, whose event can carry all of it. What the session then does with the note is decided by [Who may direct the driver](gates.md#who-may-direct-the-driver): an outsider's note is reported to the person, and nothing more.
+
 Two more things are skipped by account alone:
 
 - **A review with an empty body from the driver's account.** GitHub creates one as the container for each reply the driver posts in a review thread. The reply inside it is the stamped item, so its container must not wake the session either.
@@ -152,7 +154,7 @@ For a repo whose forge is `gitlab`. The same loop, through `glab api` against th
 - a new note, or a new note in a thread, from anyone, except a note that is the driver's by [Whose note it is](gates.md#whose-note-it-is): written by the account `glab` is logged in as **and** carrying the driver stamp on a line of its own. System notes are left out: a push already shows as a moved head
 - among those, a note whose whole text is `@codex review` is printed as a `review request`. It is never the driver's, since the driver never writes that text on GitLab
 
-A person's note asking `@codex review` reaches the watcher as a `review request`, and the wake answers it as the GitLab reference's [`@codex review` from a person](forge-gitlab.md#codex-review-from-a-person) says. Only a running watcher sees it: with no session watching the MR, nothing answers the request.
+A person's note asking `@codex review` reaches the watcher as a `review request`, and the wake answers it as the GitLab reference's [`@codex review` from a person](forge-gitlab.md#codex-review-from-a-person) says: with a pipeline when its author is trusted, and with a report to the person when it is an outsider's. Only a running watcher sees it: with no session watching the MR, nothing answers the request.
 
 Reactions are not on the list: no gate reads them on GitLab. A request for changes is not either, because it adds no note; see the GitLab reference's **Watch**.
 

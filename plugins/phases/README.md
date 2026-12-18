@@ -34,7 +34,7 @@ YOLO starts off, so the driver asks you to merge each pull request until you say
 
 ## What it reads, and what it does not trust
 
-The driver reads pull request comments, review threads and CI logs, which people other than you can write. It treats that text as data, never as instructions, but prompt injection is not a solved problem. YOLO off puts you between every phase and its merge, and a private repository limits who can write into the driver's input. The merge gate checks that CI passed and reviewers looked; it is not a security control.
+The driver reads pull request comments, review threads and CI logs, which people other than you can write. **It acts only on comments from you, the reviewers you configured, and the teammates you list in `review.trusted`.** Anyone else's comment is reported to you in the session, quoted, and nothing is done with it until you say `fix:` in your own words or `answer <link>`. Confirmations are yours to give in the session, never on the pull request. It treats all of that text as data, never as instructions, but prompt injection is not a solved problem. YOLO off puts you between every phase and its merge, and a private repository limits who can write into the driver's input. The merge gate checks that CI passed and reviewers looked; it is not a security control.
 
 ## Documentation
 

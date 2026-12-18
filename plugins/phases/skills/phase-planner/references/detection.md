@@ -75,6 +75,8 @@ From the same recent PRs, collect review authors and inline-comment authors.
 
 **Read the login off a real review.** Reviewer app logins are not guessable and they change. If the reviewer has never reviewed in this repo, say so and either ask or list every plausible login in the entry: an entry is satisfied by *any* of its `logins`, so extra candidates cost nothing, and a wrong set blocks loudly rather than passing silently. That is not true of a `marker` entry, where `logins` decides who may author the marker: each extra account is one more that could post a marker by hand. Read those logins off real marker notes, and list only the account the reviewer posts as.
 
+**Read who a `check` reviewer comments as.** A `check` entry names a check run, so it trusts no account, and the driver acts only on comments from trusted ones. Where that reviewer's findings arrive as review comments, read the author off a real one and propose it under `review.trusted`, so its findings are answered rather than reported to the person. Where it has never commented in this repo, say so and ask.
+
 **Check whether the reviewer's comments are inline.** Only diff-anchored comments create resolvable threads. A reviewer that posts one top-level summary makes `threads_must_resolve` meaningless. Warn rather than silently configure a gate that measures nothing.
 
 **Check whether it re-reviews on push.** Proof-of-review is anchored to the head commit, so a reviewer that only reviews on PR open goes stale the first time the driver pushes a fix, and the gate stalls. If you can't tell, say so. It's better surfaced now than discovered as a mysterious hang.
