@@ -30,6 +30,7 @@ phases:
       required: []
       changes_requested_blocks: true
       threads_must_resolve: true
+      # trusted: []            # teammates whose comments the driver acts on; everyone else's are reported to you
     stuck:
       max_cycles: 5
       max_review_rounds: 3

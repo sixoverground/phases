@@ -91,7 +91,7 @@ A reply you post in a thread, like every comment you post, ends with the driver'
 The core decides whose a note is by [Whose note it is](gates.md#whose-note-it-is), and a thread is its first comment's. On GitHub the fields are:
 
 - **The first comment** of a review thread: `comments(first: 1)` on the thread in GraphQL, or the review comment with no `in_reply_to_id` in REST. Its `body` holds any stamp or marker, and `author.login` (GraphQL) or `user.login` (REST) its author.
-- **The account the driver acts as**: `gh api user --jq .login`. Compare logins case-insensitively, ignoring a trailing `[bot]`.
+- **The account the driver acts as**: `gh api user`, its `login` and its `type`. Compare logins case-insensitively after removing a trailing `[bot]`, and compare kinds too: a `Bot` and a user of the same name are two accounts.
 - **A bot account**: GitHub types it as one, `user.type == "Bot"` in REST or `author.__typename == "Bot"` in GraphQL. Cloud Codex, Copilot, `claude[bot]` and other GitHub Apps are found this way, exactly as before stamps.
 - **An author in `logins`**: in the `logins` of a `review.required` entry and **not** the account the driver acts as. On one account the author is the driver's own, and only a reviewer stamp or marker in the body makes the comment a reviewer's.
 
@@ -99,13 +99,15 @@ So a thread is **a reviewer's** when its first comment carries no driver stamp a
 
 A comment the driver wrote before it stamped its comments reads as a person's, which errs toward a wake and an open thread, as the core says.
 
+**Whether the author is trusted** is the core's [Who may direct the driver](gates.md#who-may-direct-the-driver), which matches an account by its login **and its kind**. The kind is the type above: `Bot`, or anything else for a user. Take it from the type, never from the spelling, since GraphQL gives a bot's login without `[bot]` and REST with it: strip the suffix from the author's login, then compare login and kind against the driver's account, every `review.required` entry's `logins`, and `review.trusted`. A `Bot` account in none of them is an outsider: GitHub calling an account a bot makes its thread a reviewer's for resolving, not its comments something to act on. The same test applies to a review's author for gate 4, and to the author of a top-level PR comment.
+
 ### Gate 6: reviewer
 
 A review is of the head commit when its `commit_id == head.sha`, and the head sha is the PR's `head.sha`.
 
 For a check run judged by `proof`, *completed* is `status == completed`, *skipped or cancelled* are those two conclusions, and *non-empty output* is a non-empty `output.title` or `output.summary`.
 
-App accounts' logins carry a trailing `[bot]`, which login matching ignores.
+**Match the author's login and kind.** An app account's login carries a trailing `[bot]` in REST and none in GraphQL, so the spelling alone cannot say which account wrote a review, a comment or a reaction. Remove the suffix, take the kind from the author's type, `user.type == "Bot"` in REST (a reaction's `user` included) or `__typename == "Bot"` in GraphQL, and match both against the entry, as the core's gate 6 says. A `logins` entry is satisfied only by `Bot` authors.
 
 A `marker` entry's comments are the PR's top-level ones. On GitHub those are the PR's issue comments (`gh api repos/{owner}/{repo}/issues/{number}/comments`), not its review comments.
 

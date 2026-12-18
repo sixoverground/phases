@@ -175,7 +175,7 @@ review:
   required: [{ logins: ["copilot-pull-request-reviewer", "github-copilot", "copilot"] }]
 ```
 
-Three logins because the reporting identity has varied; matching is case-insensitive and ignores a trailing `[bot]`. Copilot posts inline comments natively, so thread resolution works without extra configuration.
+Three logins because the reporting identity has varied; matching is case-insensitive, and each name means the app account `name[bot]`, never a user of that name. Copilot posts inline comments natively, so thread resolution works without extra configuration.
 
 ---
 

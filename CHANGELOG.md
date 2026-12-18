@@ -4,6 +4,19 @@ Notable changes to phases, called claude-phases before 0.17.0. Format follows [K
 
 Because the skills are prose read by a model, a "patch" here can still change behaviour. Read the entry, not the number.
 
+## [0.20.0]
+
+### Only you and the accounts you trust direct the driver
+
+* **The driver acts only on comments from trusted accounts:** the account it acts as, the reviewer accounts in `review.required`, and a new key, `review.trusted`, for teammates. Anyone else's comment, review or thread is reported to you in the session, quoted, and nothing else is done with it: no fix, no push, no reply, no resolved thread, no pipeline. That includes a bot or app account no list names.
+* **You pull an outsider's comment in yourself.** Say `fix:` with your own instruction, or the new `answer <link>`, which answers that one comment as a trusted one would be. The author stays an outsider.
+* **An outsider can hold a merge, never move one.** Their request for changes or open thread still counts for gates 4 and 5. The driver tells you, and you resolve it, dismiss it, answer it or say `merge now`.
+* **Confirmations come from your session only.** A comment saying `merge now` or `continue` is a comment, whoever wrote it. The one stop that used to clear on an answer typed on the change request, a repo rule's stop with no required reviewer, now clears on your answer in the session, which the driver records on the change request as its own comment.
+* **On GitLab, `@codex review` starts a pipeline only from a trusted account.** Anyone else's is reported to you.
+* **The planner asks whose comments the driver should act on,** and for a `check` reviewer that comments, such as `claude[bot]`, proposes its account under `review.trusted`. The Claude review profiles now list `claude[bot]`. Trust matches the account, not the name: `[bot]` is not ignored, so `claude[bot]` trusts the app and not a user called `claude`.
+* **The reviewer gate matches accounts the same way.** Gate 6 used to ignore `[bot]`, so a user account named like a reviewer app, `copilot` say, could pass it with a 👍 or a review, and under YOLO an outsider could have caused a merge. A `logins` entry now counts only the app account of each name. A `marker` entry reads `name[bot]` as an app and `name` as a user: if yours names an app without the suffix, add it, or the gate waits for a user that never posts. Check your plan: a reviewer configured only as a `check`, or a teammate you rely on, needs its login in `review.trusted`, or its comments are reported to you instead of answered.
+* The plugin directory refused 0.19.3 because people other than you could put text in front of the driver and have it act without your yes. [SECURITY.md](SECURITY.md#the-trust-boundary) has the new boundary.
+
 ## [0.19.3]
 
 ### The skills name no third-party tool

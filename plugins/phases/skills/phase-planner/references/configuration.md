@@ -154,6 +154,18 @@ Values other than `push` and `none` are GitHub-only for now.
 | `review.required` | `[]` | Reviewers that must have seen the current head. `[]` means no AI-reviewer gate |
 | `review.changes_requested_blocks` | `true` | An outstanding `CHANGES_REQUESTED` blocks the merge |
 | `review.threads_must_resolve` | `true` | Every review thread must be resolved |
+| `review.trusted` | `[]` | Logins of teammates whose comments the driver may act on, an app's with its `[bot]` suffix. The account the driver acts as and every `review.required` reviewer are trusted already |
+
+**Who the driver takes direction from.** Only a trusted author's comment, review or thread can make the driver change code, push, resolve a thread or start a review: the account it acts as, the `logins` of every `review.required` entry, and `review.trusted`. Everyone else's is reported to the person in the session, quoted, and left alone until they pull it in, as the driver's `gates.md` **Who may direct the driver** says. An outsider's request for changes or open thread can still hold a merge, and the person decides. List a teammate here only if the driver should take their comments the way it takes the person's. Where the driver acts as an account that is not the person's, such as a bot, the person's own login goes here too.
+
+**A login here names one account.** On GitHub a user and an app can share a name, so write an app as `name[bot]` and a user as `name`: `claude[bot]` trusts the Claude app and not a user called `claude`. `review.required` reads names the same way: a `logins` entry there means the app account of each name, so it never trusts a person, and a teammate whose comments should be answered needs a line here.
+
+**A `check` entry trusts no account,** since it names a check run, not who comments. A reviewer configured that way whose findings arrive as comments, such as a workflow posting as `claude[bot]` or `github-actions[bot]`, needs that account here, suffix included, or each finding is reported to the person rather than answered. Read the login off a real comment. A `marker` entry trusts the `logins` it lists, and with none, no account but the driver's own.
+
+```yaml
+review:
+  trusted: ["alice", "bob"]
+```
 
 `review.required` is a **list**, so a repo can require more than one reviewer:
 
@@ -172,7 +184,7 @@ Each entry is satisfied when **any** of these is true for the current head commi
 - for a `marker` entry, a top-level comment on the PR carrying a review marker for that commit, by one of its `logins` when it lists any (see [The `marker` entry](#the-marker-entry)). This is the **only** way a `marker` entry is satisfied; the other three rules here are for `logins` and `check` entries, or
 - a check run named by its `check` at that commit, judged by that entry's `proof` setting.
 
-Login matching is case-insensitive and ignores a trailing `[bot]`.
+Login matching is case-insensitive and matches the account's kind as well as its name. In a `logins` entry each name means that app's account, `name[bot]`, so a user account called `copilot` satisfies nothing. In a `marker` entry, write an app as `name[bot]` and a user as `name`.
 
 The 👍 is there because some reviewers answer "this needs no review" with a reaction and nothing else. Codex on smart detect does. It counts only from a login you configured, and only when it postdates the push, so a teammate's thumbs up and the reviewer's reaction from three commits ago both fail to satisfy anything. **Only 👍 counts**: the same reviewer uses 👀 to mean "picked it up, working", and treating that as a verdict would merge on an acknowledgement. There is no key to turn it off: a reviewer that says "I looked and it's fine" has answered the only question this gate asks, and refusing to hear it just re-creates the hang.
 

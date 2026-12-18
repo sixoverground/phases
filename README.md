@@ -76,7 +76,7 @@ A regular cloud session also remains conversational. You can ask what it is wait
 
 1. **Plan.** `phase-planner` inspects your repositories, proposes configuration from the evidence it finds, and writes `docs/plans/<project>.md`: a table with one PR-sized row per phase.
 2. **Run.** Tell a Claude Code session "run the next phase". `phase-driver` picks the first `Pending` phase, branches, implements it, verifies it, and opens a PR.
-3. **Watch.** It subscribes to the PR, or in a local session arms a watcher that polls it, and ends its turn. CI failures and review comments wake it; it fixes them and pushes.
+3. **Watch.** It subscribes to the PR, or in a local session arms a watcher that polls it, and ends its turn. CI failures and review comments wake it; it fixes them and pushes. It acts only on comments from you, your configured reviewers and the teammates in `review.trusted`. Anyone else's it quotes to you and leaves alone, as [SECURITY.md](SECURITY.md#the-trust-boundary) says.
 4. **Merge.** With YOLO on, which you turn on yourself, it squash-merges once the gates pass and deletes the branch. With YOLO off it pings you and waits while you merge from your phone, merging nothing and deleting nothing itself.
 5. **Continue.** Either way, the merge advances the plan and the next phase starts. Repeat until done.
 
