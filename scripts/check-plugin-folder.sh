@@ -45,7 +45,13 @@ while IFS= read -r file; do
 
   total=$((total + $(wc -c < "$file")))
 
-  if grep -nE '\.(png|jpe?g|gif|webp|ico)\b' "$file" | grep -vE 'https?://' >&2; then
+  # The manifest's own `icon` field is the one place the icon may be named.
+  named="$(grep -nE '\.(png|jpe?g|gif|webp|ico)\b' "$file" | grep -vE 'https?://' || true)"
+  if [ "$file" = .claude-plugin/plugin.json ]; then
+    named="$(printf '%s' "$named" | grep -vE '^[0-9]+:[[:space:]]*"icon":' || true)"
+  fi
+  if [ -n "$named" ]; then
+    echo "$named" >&2
     echo "$file: names an image by path (above)" >&2; failed=1
   fi
 
@@ -53,6 +59,12 @@ while IFS= read -r file; do
     echo "$file: uses a \${CLAUDE_...} variable (above)" >&2; failed=1
   fi
 done < <(find . -type f | sed 's|^\./||' | sort)
+
+icon="$(sed -nE 's/^[[:space:]]*"icon":[[:space:]]*"([^"]*)".*/\1/p' .claude-plugin/plugin.json)"
+if [ -z "$icon" ] || [ ! -f "$icon" ]; then
+  echo ".claude-plugin/plugin.json: \`icon\` must name the icon file, and names '${icon}'" >&2
+  failed=1
+fi
 
 if [ "$total" -ge "$limit" ]; then
   echo "plugins/phases: $total bytes of text, over the directory's 500 KiB ($limit bytes)" >&2

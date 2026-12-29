@@ -49,7 +49,7 @@ The first checks the marketplace at the root, the second the plugin as the plugi
 - No file but Markdown, JSON, or a PNG, JPEG, GIF, WebP or ICO image, and no file that starts with `#!`.
 - Files other than images under 500 KiB together. The skills are most of that.
 - No front matter in any Markdown file but a skill's `SKILL.md`. Claude Code can load such a file as a command, so the directory reads its front matter as one. An example with front matter, such as the plan template, goes inside a code block.
-- No text that names the icon or any other image by path. The directory reads that as a command that could run the image.
+- No text that names the icon or any other image by path, except the `icon` field in `plugin.json`, which must name the icon file. The directory reads any other mention as a command that could run the image.
 - No `${CLAUDE_...}` variable in a skill, and no credential such as an API key or token read from the user's environment.
 
 `scripts/check-plugin-folder.sh` checks all but the last half of the last rule, and the `Package skills` workflow runs it on every pull request. The directory runs more checks than these, so a clean result is not a promise.
