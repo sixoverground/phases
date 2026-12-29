@@ -559,7 +559,7 @@ Don't wait on its CI either. Checks that were scoped to the default branch may r
 
 **The cumulative UAT checklist goes on the integration PR**, not on the final phase's change request, whenever an integration PR will exist. Where the final phase is approved, its change request is merged by the driver within minutes of opening, so a checklist placed there is written into something nobody had to read. The integration PR is the first thing on the whole plan a human must act on, which is the only place a checklist has leverage. Clear `UAT-pending` when you open it.
 
-With more than one repo, the **home repo's** integration PR carries the entire script across all repos, and the others link to it. UAT is end-to-end by nature; splitting it by repo produces two lists that each describe half a user journey, the same reason it is not split by phase.
+With more than one repo, one integration PR carries the entire script across all repos, and the others link to it: the **home repo's**, where one opens there, and otherwise the first that opens, in the order of the repos' first rows in the table. Only repos with an approved merge get an integration PR, so the home repo may have none. UAT is end-to-end by nature; splitting it by repo produces two lists that each describe half a user journey, the same reason it is not split by phase.
 
 Where `target_branch` *is* the release branch there is no integration PR to open, and the rules stand as they were: the final phase PR carries the cumulative checklist. Same where nothing was approved, where every change request carried its own UAT as it went and there is no backlog to hand over.
 
