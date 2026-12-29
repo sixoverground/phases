@@ -26,7 +26,7 @@ The spec lives inside the skill rather than in `docs/` so that `phase-planner` i
 There is no unit test suite, and a skill that reads correctly can still behave badly. Before opening a PR that changes skill behavior:
 
 1. Point the skills at a scratch repository with CI on it. A two-phase plan is enough.
-2. Run a phase to a merge, with YOLO off.
+2. Run a phase to a merge, saying `merge` yourself rather than approving it ahead of time.
 3. Kill the session mid-phase and start a new one. Recovery from a cold start is the property most changes accidentally break.
 
 On GitLab, use a scratch project on gitlab.com or your own instance, with a runner and a review job, as [`examples/gitlab-local.md`](examples/gitlab-local.md) did.

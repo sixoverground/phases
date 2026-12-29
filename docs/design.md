@@ -14,7 +14,7 @@ Six principles account for most of the system:
 | State must survive a crash at any point | The driver records transitions before or immediately after external actions |
 | Only one driver may advance a plan | Driver identity, heartbeats, and blob SHAs form an optimistic lock |
 | A green check is weak evidence | Merge readiness is split into independent CI, review, and thread gates |
-| YOLO delegates phase merges, not final release judgment | The driver may merge phase PRs, but never the final integration PR |
+| Every merge is the person's yes | The driver merges a phase on `merge`, or on a batch approved and confirmed in the session; never the final integration PR or a milestone |
 | The rules name no forge | The core asks questions; one reference per forge, GitHub or GitLab, says how that forge answers them |
 
 If you are new to the project, read [The plan file is the state](#the-plan-file-is-the-state), [What a green check does not prove](#what-a-green-check-does-not-prove), and [Finishing a plan](#finishing-a-plan) first. The remaining sections explain edge cases and the real runs that uncovered them.
@@ -65,7 +65,7 @@ So the lock carries identity, not just recency. A driver recognizes its own `Dri
 
 The plan file survives everything. The skill does not: a session that compacts, or that a check-in or webhook wakes, comes back holding the plan and GitHub and nothing of `phase-driver`. It knows the state and has forgotten the rules, and it does not know that it has forgotten them, because the plan looks complete and the compaction summary says it is driving a plan.
 
-Observed, with YOLO on: the driver merged a green phase PR and stopped. Asked why it hadn't started the next phase when the skill plainly says to, it answered that it had not read the skill. It had been driving from the plan file and a compacted summary, and "start whatever that unblocks" was never in front of it. The skill's own rule for this case, re-read this file and continue, is in the one file such a session cannot see.
+Observed, on a phase approved ahead of time: the driver merged a green phase PR and stopped. Asked why it hadn't started the next phase when the skill plainly says to, it answered that it had not read the skill. It had been driving from the plan file and a compacted summary, and "start whatever that unblocks" was never in front of it. The skill's own rule for this case, re-read this file and continue, is in the one file such a session cannot see.
 
 So the pointer has to live outside the skill. Two places. Every plan carries a fixed **For the driver** section that names the skill, says to invoke it before acting, and restates the single rule that was observed to drop, that a merge always advances the plan. And the check-in message the driver schedules for itself says to invoke the skill and reconcile, and nothing else. Between them they cover the ways a session comes back: from a merge webhook it must open the plan to record `Merged`, and from a check-in it reads the message.
 
@@ -78,7 +78,7 @@ Breaking a feature into issues is the obvious alternative, and for a lot of work
 The plan file exists because the driver is not a team. It is an ephemeral session with no memory that has to reconstruct the world and then act on it unattended, and that requirement asks for things issues do not offer:
 
 - **Order and dependencies as data.** `Depends` plus a `Status` column that *is* the execution cursor makes "what is startable now" a property of one file. In an issue tracker that ordering lives in a board, or in prose, or in someone's head.
-- **A home for state that belongs to no single item.** `Driver-ID`, `Heartbeat`, `YOLO`, `UAT-pending`, and the per-repo CI and review config are all cross-cutting. Issues have nowhere to put them, so a plan built on issues still needs a config file, and then there are two sources of truth, which is the failure this project avoids everywhere else.
+- **A home for state that belongs to no single item.** `Driver-ID`, `Heartbeat`, `Approved`, `UAT-pending`, and the per-repo CI and review config are all cross-cutting. Issues have nowhere to put them, so a plan built on issues still needs a config file, and then there are two sources of truth, which is the failure this project avoids everywhere else.
 - **Multi-repo.** An issue lives in one repository. A feature spanning a backend and two apps has no natural single tracker, while one plan in a home repo coordinates all three.
 - **A lock and a compare-and-swap.** `Driver-ID` with a heartbeat is a real lock, and passing the blob `sha` on every write makes plan updates fail rather than clobber. The failing write is only half of it: the loser has to re-run the Driver-ID decision before retrying, or it reapplies its own claim over the winner's and both drivers proceed. Assignees are a much cruder lock and issue edits have no equivalent guard.
 - **One read, not a fan-out.** Reconcile runs on every wake. Against a file it is one read; against issues it is N API calls into the same rate limit the reviewer is already consuming.
@@ -192,13 +192,13 @@ The exception proves the rule. Clearing the stop needs a baseline, because a der
 
 ### Stepping back at the threshold: the arbiter
 
-The stop worked, and it moved the problem. A report at round three asked the right question about whether the findings were converging, and then waited for a person to answer it, so a plan running unattended under YOLO needed someone to steer it every time a phase ran long. Most of those stops had the same answer, and anyone looking at the whole phase could see it: the driver had been fixing one sibling of a mistake per round, or chasing nits a re-review kept turning up.
+The stop worked, and it moved the problem. A report at round three asked the right question about whether the findings were converging, and then waited for a person to answer it, so a batch the person had approved needed someone to steer it every time a phase ran long. Most of those stops had the same answer, and anyone looking at the whole phase could see it: the driver had been fixing one sibling of a mistake per round, or chasing nits a re-review kept turning up.
 
 The driver could not see it, for a reason more rules wouldn't fix. It wrote every fix under review, and it comes to each round focused on the newest comment. "Fix the whole shape" was already in the skill; the driver still didn't step back, because nothing in the round made it.
 
 So at the threshold the judgement moves to an **arbiter**, a subagent with a fresh context. It reads the phase's scope, the whole diff, and every finding from every round, and it hears what the driver changed but not what the driver thinks of the findings. It returns a verdict per group of findings and a bar for what still deserves a round, and the driver works the next few rounds under that verdict before a person is asked. The fresh context does most of the work; a different model (`fable` by default, against the driver's `opus`) adds independence on top.
 
-The limits run one way. The arbiter can tell the driver to do more about a defect, never less. It cannot accept an in-scope correctness, security, or data defect, it rejects a finding only with reasoning someone can check, and it never widens a phase. Its verdict is posted on the PR before anything is acted on, because under YOLO the phase may merge before anyone reads it, and resolved threads with no fix need a reason someone can find.
+The limits run one way. The arbiter can tell the driver to do more about a defect, never less. It cannot accept an in-scope correctness, security, or data defect, it rejects a finding only with reasoning someone can check, and it never widens a phase. Its verdict is posted on the PR before anything is acted on, because an approved phase may merge before anyone reads it, and resolved threads with no fix need a reason someone can find.
 
 **A person can ask for a fresh arbiter.** `arbitrate` at a stop is `continue` plus an arbitration at once, defined entirely by rules the driver already has rather than a new kind of verdict. The one subtlety is the baseline. An arbitration belongs to a budget only when its entry is above the baseline, and `continue` writes the baseline at the current count, so an arbitration recorded at that count would fall outside the budget and the next wake would arbitrate again. Writing the baseline one below makes the effective count 1, which is exactly the rule a repo's own stop rule already follows, reached by choosing the number rather than by an exception. One below is exact: two below would hand the phase a free round. The baseline, the entry and the row's return to `In Review` go in one plan write, so a crash cannot clear the stop without recording the arbitration.
 
@@ -208,7 +208,7 @@ The limits run one way. The arbiter can tell the driver to do more about a defec
 
 This used to be the other way round. A scope decline resolved its thread and a disagreement on the merits stayed open for a person, on the reasoning that a thread saying the code is *wrong* is exactly what gate 5 exists to hold, and resolving it on the driver's say-so would overrule a reviewer by fiat.
 
-In practice the open thread held the phase until a person came to settle a question the reply had usually already answered, and under YOLO nobody was coming. That is a block, and loud, which is the error this project prefers. But it was loud every time, about the same thing, and a person who has to settle it on every phase is steering the driver rather than supervising it.
+In practice the open thread held the phase until a person came to settle a question the reply had usually already answered, and on an approved phase nobody was coming. That is a block, and loud, which is the error this project prefers. But it was loud every time, about the same thing, and a person who has to settle it on every phase is steering the driver rather than supervising it.
 
 So the driver resolves a review bot's thread when it disagrees, and the record moves into the reply, which has to be checkable: the line, test, invariant or caller that makes the finding false. A bare "I disagree" resolves nothing. Two things keep this from becoming a false pass. A reviewer that raises the same finding on a later head makes the driver look again, instead of repeating itself. And a thread a *person* opened still stays open, because there the person can answer, and resolving their comment for them would overrule someone who is present.
 
@@ -236,11 +236,11 @@ Note that `local` has no fallback: if the toolchain is missing, verification fai
 
 ### The intended result
 
-With YOLO on, each phase opens a PR, clears CI and review, merges, and deletes its branch. After the final phase, the desired result is **one integration PR against the default branch with a UAT checklist ready to run**.
+Across a batch the person approved, each phase opens a PR, clears CI and review, merges, and deletes its branch. After the final phase, the desired result is **one integration PR against the default branch with a UAT checklist ready to run**.
 
-Blockers interrupt that rather than ending it. A phase the driver cannot get green becomes a small PR handed to the developer, and the run resumes unattended once CI clears. The developer is the exception handler, not a participant in the loop.
+Blockers interrupt that rather than ending it. A phase the driver cannot get green becomes a small PR handed to the developer, and the batch resumes once CI clears. The developer is the exception handler, not a participant in the loop.
 
-These finishing rules apply only with YOLO on. With YOLO off, the driver merges nothing, deletes nothing, and opens no integration PR. The developer sees and merges each phase individually.
+These finishing rules apply only where the driver merged phases on an approval. Where the developer said `merge` to each phase, or merged it on the forge, they saw every phase merge, and the driver opens no integration PR.
 
 A leftover phase branch weakens the signal that an existing branch still contains unmerged work. A checklist buried in an automatically merged phase PR is equally easy to miss. That is why the driver deletes merged phase branches and places cumulative UAT on the integration PR.
 
@@ -249,7 +249,7 @@ A leftover phase branch weakens the signal that an existing branch still contain
 
 Phases target a feature branch so nothing reaches the default branch until the whole feature exists. That makes the last merge quietly anticlimactic: the branch is complete, every phase was reviewed against its siblings, and **nobody has been asked to look at the result as a thing**. A driver that goes idle there leaves the actual decision, does this land on `main`, unowned and unstated.
 
-So completion under YOLO opens an **integration PR** from `target_branch` to the default branch, and stops. It is the one PR in the system the driver never merges, even under YOLO, and the asymmetry is the point: YOLO is a judgement that *phase* PRs are safe to land unattended, because the driver wrote them against a scope, verified them, and drove their gates. None of that reasoning transfers to a diff spanning every phase landing on the branch everything else builds on.
+So completion after approved merges opens an **integration PR** from `target_branch` to the default branch, and stops. It is the one PR in the system the driver never merges, whatever was approved, and the asymmetry is the point: an approval is the person's judgement that *phase* PRs are safe to land once their gates pass, because the driver wrote them against a scope, verified them, and drove their gates. None of that reasoning transfers to a diff spanning every phase landing on the branch everything else builds on.
 
 **Observed, on a six-phase plan: the driver merged the last phase and went idle without opening it.** Worth recording because the skill already said to, plainly, and the driver had read it. Two things caused it. Completion was the only transition in the skill with no inbound pointer, where every other one is chained, and the "after a merge" steps ended with *start whatever rows that unblocks*, which on the last merge finds nothing to start and terminates like a finished turn. And the plan's own prose called it "the only human merge gate", which the driver read as *don't open without permission* rather than *don't merge*. It then wrote that reading into the plan file and into its own scheduled check-ins, so every later wake re-read the mistake as settled fact.
 
@@ -259,7 +259,7 @@ It is also where checks scoped to the default branch report for the first time. 
 
 ### Why the cumulative UAT moved off the final phase PR
 
-The first version put it on the final phase's PR. Under YOLO that PR is merged by the driver within minutes of opening, so the checklist was being written into something no human ever had to open. Technically recorded, functionally invisible. The failure looked exactly like success: a complete plan, a full checklist, and nobody prompted to run any of it.
+The first version put it on the final phase's PR. Where the final phase was approved, that PR is merged by the driver within minutes of opening, so the checklist was being written into something no human ever had to open. Technically recorded, functionally invisible. The failure looked exactly like success: a complete plan, a full checklist, and nobody prompted to run any of it.
 
 The integration PR is the first artifact in the whole plan that a human must act on. A checklist has leverage only where a decision is already required, so that is where it goes. Where phases already target the default branch there is no integration PR, the final phase PR is the last thing anyone sees, and the original rule stands.
 
@@ -277,11 +277,11 @@ The guard is narrow on purpose. The branch must match `branch_prefix`, and must 
 
 ### Milestones generalise the integration PR
 
-The integration PR is the driver opening a PR from the feature branch to the default branch, and never merging it. A **milestone row** is the same act at a point the plan names rather than only at the end. The rule that made the integration PR safe carries over unchanged: the driver opens it, a person merges it, whatever YOLO says. A plan with no milestone rows behaves as before, its integration PR being the one implicit, final milestone.
+The integration PR is the driver opening a PR from the feature branch to the default branch, and never merging it. A **milestone row** is the same act at a point the plan names rather than only at the end. The rule that made the integration PR safe carries over unchanged: the driver opens it, a person merges it, whatever was approved. A plan with no milestone rows behaves as before, its integration PR being the one implicit, final milestone.
 
 They exist because "nothing reaches the default branch until the feature is whole" is sometimes false in practice. A later phase may need the earlier ones deployed, published or installed before it can be built or tested at all. The first plan to need this was this project's own: it builds a feature into the driver and then needs the *installed* driver to have it, and the marketplace serves only the default branch.
 
-An explicit milestone opens with YOLO on or off, where the implicit one opens only under YOLO. A row someone put in the table is a checkpoint they planned, and later phases wait on it. YOLO only ever decided who merges phase PRs.
+An explicit milestone opens whatever was approved, where the implicit one opens only after approved merges. A row someone put in the table is a checkpoint they planned, and later phases wait on it. An approval only ever decides who merges phase PRs.
 
 **A dependency replaces a pause.** The obvious way to make a later phase wait for a release is to tell the driver `pause`, ship by hand, and say `resume`. That works once, in the session where someone remembers to do it, and fails silently in the next. A phase that depends on the milestone row cannot start until the row is `Merged`, and the wait is in the table where any session can read it.
 

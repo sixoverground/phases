@@ -8,7 +8,7 @@ Expect a first reply within a week.
 
 ## Understand the risk before installing
 
-A session running `phase-driver` can write code, push branches, and, with YOLO on, merge pull requests without asking. It uses the repository permissions of the session in which it runs. The skill is a set of instructions rather than a separate sandboxed service, so it has no independent credential or permission boundary.
+A session running `phase-driver` can write code, push branches, and merge pull requests: one at a time on your `merge`, or a batch of phases you approved in the session ahead of time. Approving changes none of Claude Code's permission prompts, which your session's permission mode still decides. It uses the repository permissions of the session in which it runs. The skill is a set of instructions rather than a separate sandboxed service, so it has no independent credential or permission boundary.
 
 **Where it runs decides what it can reach.** A cloud session runs in a container that holds the session's repository access and little else. A local session, the usual way to drive a GitLab project, runs on your own machine, as you: it can reach whatever your user can, including your other checkouts, your `gh` and `glab` logins and every host they are configured for, and anything in your home directory. [Running locally](docs/running-locally.md) suggests a clone of its own for the driver; that keeps it out of your working tree, not out of your machine. A CI runner on that machine, under your user, runs every merge request's jobs with the same reach.
 
@@ -30,10 +30,10 @@ On a public repository, anyone who can comment can put text in front of it. Trea
 
 Reduce the exposure in two ways:
 
-* **YOLO off** puts a human between every phase and its merge.
+* **Saying `merge` one phase at a time**, rather than approving a batch, puts you between every phase and its merge.
 * **A private repository** limits who can write into the driver's input in the first place.
 
-Running a public repository with YOLO on means trusting the driver's handling of content written by reviewers and commenters. Begin with YOLO off, verify the behavior in your repository, and grant only the permissions the session needs.
+Approving a batch on a public repository means trusting the driver's handling of content written by reviewers and commenters. Begin one phase at a time, verify the behavior in your repository, and grant only the permissions the session needs.
 
 ## One account, or two identities
 

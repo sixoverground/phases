@@ -1,6 +1,6 @@
 ---
 name: phase-planner
-description: Write a phased implementation plan to a docs/plans markdown file named for the project. Break work into one-PR phases, detect each repo's CI and review setup, and propose matching configuration. Use when asked to plan a project, break work into phases, set up a phased plan, or create a plan for phase-driver to execute. Also use when revising an existing plan's phases or configuration. This copy is phases 0.20.0.
+description: Write a phased implementation plan to a docs/plans markdown file named for the project. Break work into one-PR phases, detect each repo's CI and review setup, and propose matching configuration. Use when asked to plan a project, break work into phases, set up a phased plan, or create a plan for phase-driver to execute. Also use when revising an existing plan's phases or configuration. This copy is phases 0.21.0.
 model: fable
 ---
 
@@ -54,7 +54,7 @@ acme/platform/web   (gitlab.example.com)
   dispatch         push (GitLab)
   runner           mac-mini (#12) for tag macos, online, ran MR jobs from unprotected branches (inferred from recent jobs)
   reviewer         codex marker on the last 4 MRs, posted by codex-bot
-  merge            Developer; target branch unprotected, so YOLO can merge
+  merge            Developer; target branch unprotected, so the driver can merge
   issues           enabled
   review rules     none found
   verify           local (package.json, node)
@@ -103,7 +103,7 @@ The same applies to checks you *can't* read: CodeQL default setup and external p
 
 **Also warn, for a GitLab repo:**
 
-- **When the token cannot merge into `target_branch`.** A protected branch that a Developer may not merge into stops YOLO: every phase then waits for a person to press merge, whatever `YOLO` says. Say which branch, the token's role, and that a Maintainer, or `developers_can_merge` on the branch, would let the driver merge.
+- **When the token cannot merge into `target_branch`.** A protected branch that a Developer may not merge into stops the driver merging: every phase then waits for a person to press merge on the forge, whatever they approved. Say which branch, the token's role, and that a Maintainer, or `developers_can_merge` on the branch, would let the driver merge.
 - **When `review.required` has entries other than `marker`.** On GitLab, gate 6 reads markers only, so an entry with only `logins`, a `check`, or `rereview` blocks every phase there. Change: make it a `marker` entry, or remove it.
 - **When `ci.logs` is `actions` or `check-output`.** Those are GitHub's. On GitLab use `gitlab-jobs`, or leave the default `auto`, which resolves to it. Set `ci.dispatch: push` for every GitLab repo, since `auto` is GitHub-only.
 
@@ -141,7 +141,7 @@ Then:
 - **Choose the fewest milestones the real dependencies allow.** Each one is a merge to the release branch, which in many repos is a release. Two phases that need the same earlier work share one milestone.
 - **Say what each milestone is needed by**, in its section's **Needed by.** A milestone with nothing named there has no reason to exist.
 - **The later phase depends on the milestone row**, not on the phases it ships. That dependency is the wait; nothing has to be paused by hand.
-- **The default is none.** A plan in which nothing needs an early release gets no milestone row and no `milestone` key, and ends as plans always have, with the integration PR under YOLO. Once any repo has a milestone row, that end is gone for every repo, so each feature-branch repo needs a final milestone of its own; the warning in §3 catches the one that lacks it.
+- **The default is none.** A plan in which nothing needs an early release gets no milestone row and no `milestone` key, and ends as plans always have, with the integration PR where the driver merged phases on an approval. Once any repo has a milestone row, that end is gone for every repo, so each feature-branch repo needs a final milestone of its own; the warning in §3 catches the one that lacks it.
 
 A planner that proposes milestones readily turns every plan into a series of releases. Start from the named need, every time.
 
@@ -163,13 +163,13 @@ The plan branch is the home repo's default branch unless you set `plan_branch`. 
 
 **Propose `release_branch`** for a repo whose work does not release to the forge's default branch: a rewrite growing on a long-running branch beside the product that still ships from `main`, or a project whose releases are cut from a branch of their own. Ask it rather than infer it, since nothing in the repo says which branch a team treats as its release line. With it set, milestones ship `target_branch` to that branch, re-sync brings `target_branch` back in line with it, and the integration PR targets it. The default branch is left to the people who own it. Confirm the branch exists, and that it is not `target_branch`.
 
-**Propose `integration_pr: false`** for a repo when the person says the merge from its feature branch to the release branch is someone else's decision, such as a release manager's, or goes through a process of its own. With it, the driver never opens that change request at the end of the plan, and the cumulative UAT goes to the fallback, as `references/configuration.md` describes under **YOLO**. Say that loss when you propose it. Leave it at its default otherwise: the integration PR is the handoff a person has to act on.
+**Propose `integration_pr: false`** for a repo when the person says the merge from its feature branch to the release branch is someone else's decision, such as a release manager's, or goes through a process of its own. With it, the driver never opens that change request at the end of the plan, and the cumulative UAT goes to the fallback, as `references/configuration.md` describes under **Approving merges**. Say that loss when you propose it. Leave it at its default otherwise: the integration PR is the handoff a person has to act on.
 
 **If the plan branch rejects the commit**, branch protection is on. `plan_writes: plan-pr` doesn't rescue this. That key lives inside the plan file, so the commit that would deliver it is the one being refused. Instead: open a PR with the plan file, tell the user it must merge before the driver can start, and set `plan_writes: plan-pr` in the front matter so the driver uses the same path for every later status write. Don't hand off until it's merged; a driver pointed at a plan that isn't on the plan branch will report the project as unstarted.
 
 Carry the **For the driver** section over from the template unchanged, between the title paragraph and the table. It is what sends a session that has lost the driver skill back to it, and a plan without it can stall on the first merge after a compaction.
 
-Front matter carries the config you detected. Set the initial `YOLO` in Driver State: default it **off**, and say why. Unattended merging is a decision someone should make deliberately once they trust the setup, not inherit from a default.
+Front matter carries the config you detected. Write `Approved: none` in Driver State, and never anything else: an approval is the person's yes to the driver, given in the driver's session once they have seen the phases it covers, so a plan cannot carry one. Say so in the hand-off.
 
 Leave `Driver-ID`, `Driver-Host` and `Active` empty. The driver claims those.
 
@@ -180,7 +180,7 @@ Tell them:
 - where the plan is, and how many phases
 - anything in `references/hygiene.md` still worth doing
 - how to start: open a Claude Code session on the repo and say **"run the next phase"**
-- that they can steer it from a phone, `status`, `pause`, `yolo on`, `skip`
+- that they can steer it from a phone, `status`, `pause`, `skip`, and that the driver asks before each merge until they approve a batch with `approve 2-4` or `approve all`, which it reads back and confirms first
 
 ## Revising an existing plan
 

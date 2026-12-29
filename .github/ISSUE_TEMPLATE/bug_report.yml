@@ -58,8 +58,8 @@ body:
       description: Which CI reports on your PRs or MRs, and which reviewer. A `profiles/` name is enough if you used one. On GitLab, say whether the reviewer posts from your own account or one of its own.
 
   - type: checkboxes
-    id: yolo
+    id: approved
     attributes:
-      label: Was YOLO on?
+      label: Was the phase approved ahead of time?
       options:
-        - label: YOLO was on when this happened
+        - label: The phase was in an approved batch when this happened

@@ -101,7 +101,7 @@ Start the session with it on:
 claude --remote-control "acme plan"     # or --rc; the name is optional
 ```
 
-or turn it on in a session that is already running with `/remote-control` (or `/rc`). The session then appears in the session list in the Claude app and at claude.ai/code, and the terminal shows a QR code on request. From there you can say `status`, `pause`, `yolo off` and the rest of the driver's vocabulary, as you would in the terminal.
+or turn it on in a session that is already running with `/remote-control` (or `/rc`). The session then appears in the session list in the Claude app and at claude.ai/code, and the terminal shows a QR code on request. From there you can say `status`, `pause`, `merge`, `approve 2-4` and the rest of the driver's vocabulary, as you would in the terminal.
 
 What the documentation says about it, which matters for a long run:
 

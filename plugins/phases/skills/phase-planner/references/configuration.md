@@ -61,10 +61,10 @@ defaults:
 | `target_branch` | repo's default branch | What phases branch from and merge into |
 | `release_branch` | repo's default branch | Where this repo's work is released: the base of its [milestone](format.md#milestone-rows) PRs and of the integration PR, and what the driver brings `target_branch` back in line with after a milestone merges. Set it when the line you release to is not the forge's default branch, as for a rewrite on a long-running branch beside a product that still ships from `main`. Must exist, and must not be `target_branch`. Nothing else reads it: CI scoping, the plan branch and detection still mean the forge's default branch |
 | `merge.method` | `squash` | `squash`, `merge`, or `rebase` |
-| `merge.delete_branch` | `true` | Delete the phase branch after the driver merges it. **YOLO-only**, with YOLO off the driver never merges, so it never deletes. Only applies to merges the driver performs, a human merging in the UI controls their own checkbox. Only ever deletes a branch matching `branch_prefix`, never the plan branch, a `target_branch` or a `release_branch`. `false` for repos whose rulesets require branches to persist. Governs the branch on the forge only: the driver removes its own local copy after every merge regardless |
+| `merge.delete_branch` | `true` | Delete the phase branch after the driver merges it. Only when the driver merges, on an approval or your `merge`: a change request you merge on the forge is never the driver's to tidy. Only applies to merges the driver performs, a human merging in the UI controls their own checkbox. Only ever deletes a branch matching `branch_prefix`, never the plan branch, a `target_branch` or a `release_branch`. `false` for repos whose rulesets require branches to persist. Governs the branch on the forge only: the driver removes its own local copy after every merge regardless |
 | `plan_writes` | `direct` | `direct`, or `plan-pr` when the plan branch is protected. `default-branch` is accepted as an alias for `direct`. See below |
-| `yolo` | `true` | `false` pins this repo to manual merges regardless of the global toggle. Config can only restrict, never force |
-| `integration_pr` | `true` | `false` means the driver never opens the implicit final milestone in this repo: the change request from `target_branch` to the release branch when a plan without milestone rows completes. For a team that ships its feature branches its own way. It has no effect on explicit milestone rows, which a plan author wrote on purpose. What it does to the cumulative UAT is in [YOLO](#yolo) |
+| `approvals` | `true` | `false` keeps this repo's phases out of every `approve`: the driver asks for each merge here. Config can only restrict, never approve |
+| `integration_pr` | `true` | `false` means the driver never opens the implicit final milestone in this repo: the change request from `target_branch` to the release branch when a plan without milestone rows completes. For a team that ships its feature branches its own way. It has no effect on explicit milestone rows, which a plan author wrote on purpose. What it does to the cumulative UAT is in [Approving merges](#approving-merges) |
 | `milestone.prepare` | absent | Prose the driver follows on `target_branch` before it opens a [milestone](format.md#milestone-rows) PR: a version bump, a changelog section, anything a release of this repo needs. Committed straight to the branch. Absent means the milestone PR opens with no preparation |
 | `milestone.after_merge` | absent | Prose the driver follows after a person has merged a milestone PR and the branch is back in line with the release branch: updating an installed copy, confirming that a release happened and starting it when it did not, announcing a release. Absent means nothing runs beyond the re-sync |
 
@@ -348,7 +348,7 @@ Set `stuck.arbiter: null` to go back to stopping for a person at `max_review_rou
 
 The count is derived from the PR each time rather than tracked, so it survives a session dying mid-phase. A driver that remembered it would forget on compaction and start again from one. The one durable part is the baseline written when a user says `continue`, without which the stop could never be cleared.
 
-Raise it for a repo whose reviewer is genuinely thorough on large diffs. Lower it to `1`, with `arbiter: null`, to have every phase report after a single round, which is a reasonable way to watch a new reviewer's behaviour before trusting it unattended.
+Raise it for a repo whose reviewer is genuinely thorough on large diffs. Lower it to `1`, with `arbiter: null`, to have every phase report after a single round, which is a reasonable way to watch a new reviewer's behaviour before trusting it to run its loop alone.
 
 ### The arbiter
 
@@ -358,7 +358,7 @@ At `max_review_rounds` the driver stops answering and starts a subagent with a f
 
 **What it may not do.** It cannot accept an in-scope defect in correctness, security, or data; those get fixed. Its bar never covers one either. It can reject a finding only with reasoning someone can check. It never widens a phase or adds one. And on a thread a person opened, its call is a reply, not a resolution.
 
-**It runs with YOLO off too.** YOLO decides who merges. The arbiter decides who sorts a review loop, and that shouldn't need you either way.
+**It runs whether or not the phase is approved.** An approval decides whether you are asked before the merge. The arbiter decides who sorts a review loop, and that shouldn't need you either way. An arbitrated phase's approval lapses, so you see its PR before it merges.
 
 **A person can ask for one.** Saying `arbitrate` at a review-round stop starts a new budget that arbitrates at once, rather than waiting for its own threshold as `continue`'s does; before the threshold, with no arbitration yet in the budget, it is an early one. It needs an arbiter configured and a non-empty `review.required`, and it never gives a budget a second arbitration. The driver's `references/vocabulary.md` has the rule.
 
@@ -383,35 +383,36 @@ Both go under `defaults` or a repo, like any other key, and the driver reads the
 
 ---
 
-## YOLO
+## Approving merges
 
-YOLO controls exactly one thing: **who presses merge.**
+**The driver merges a phase only on your yes, given in its session.** Give it one change request at a time, with `merge` when the driver says one is ready, or ahead of time for a batch, with `approve 4`, `approve 3-6`, `approve 3, 5, 7` or `approve all`. The driver reads the batch back, each phase with its title, repo and target branch, and asks you once. Your answer there is the approval, and it is recorded in Driver State as `Approved`, with the ID of the driver session you gave it to. `unapprove` withdraws it.
 
-| | YOLO **on** | YOLO **off** |
+| | Approved phase | Phase not approved |
 |---|---|---|
 | Implement, open PR, watch | driver | driver |
 | Fix failing CI | driver | driver |
 | Address review comments, resolve threads | driver | driver |
 | Evaluate the gates | driver | driver |
-| **Press merge** | **driver, once gates pass** | **you**, the driver pings with the PR link and a gate summary |
-| Start the next phase after merge | driver | **driver** |
-| Open a milestone row's PR | driver | **driver** |
-| Open the integration PR, the implicit final milestone, unless `integration_pr: false` | driver | nobody |
+| **Merge** | **driver, once gates pass** | **driver on your `merge`**, or you on the forge. The driver pings you with the PR link and a gate summary |
+| Start the next phase after merge | driver | driver |
+| Open a milestone row's PR | driver | driver |
 | **Merge a milestone PR**, explicit or implicit | **you** | **you** |
 
-**A new plan starts with YOLO off.** The planner writes `off`, and the driver reads a missing or unrecognised value as `off`, so unattended merging happens only once a person says `yolo on`. Per-repo `yolo: false` can still pin a repo off after that.
+**Approving changes no permission prompt.** It is the driver's own question, and it never answers one of Claude Code's. The merge is a command like any other, so where your session's permission mode asks before running it, you are asked, approved or not. Where you want fewer prompts in general, that is Claude Code's own setting for the session, such as its auto mode, not something a plan can grant.
 
-**The next phase always continues after a merge, in both modes.** Merge from the GitHub mobile app with YOLO off and the driver notices, records it, and starts whatever that unblocks. Turning YOLO off buys a review checkpoint, not a manual pipeline.
+**Only you can approve, only in the session.** The planner never writes an approval, a plan starts with `Approved: none`, and a comment on the forge saying `approve` is a comment. `all` means the phases that are not yet merged or skipped when you say it, never a phase added later.
 
-**YOLO also decides where UAT checklists go.** With it off, every PR carries its own phase's manual-test checklist, because you're there to read it. With it on, phases merge unattended and UAT is deferred to a single comprehensive test script on the **integration PR** the driver opens when the plan completes, or on the final phase's PR where phases already target the default branch and no integration PR exists. Toggling mid-plan is safe. `UAT-pending` in Driver State tracks what hasn't reached a human, so switching off mid-plan hands you the backlog along with the current phase. See [When UAT reaches a human](format.md#when-uat-reaches-a-human).
+**An approval lapses**, and the driver asks again, when the phase is replanned or split after you approved it, when an arbiter settles its review loop, and when a different driver session picks up the plan. You approved the phase as it was, in the session you were in.
+
+**The next phase always continues after a merge.** Merge from the GitHub mobile app and the driver notices, records it, and starts whatever that unblocks. Leaving phases unapproved buys a review checkpoint, not a manual pipeline.
+
+**Approvals also decide where UAT checklists go.** A phase you have not approved carries its own manual-test checklist, because you will look at its PR before it merges. An approved phase merges without you looking, so its UAT is deferred to a single comprehensive test script on the **integration PR** the driver opens when the plan completes, or on the final phase's PR where phases already target the default branch and no integration PR exists. Approving or withdrawing mid-plan is safe. `UAT-pending` in Driver State tracks what hasn't reached a human, so the next PR you are asked about hands you the backlog along with its own phase. See [When UAT reaches a human](format.md#when-uat-reaches-a-human).
 
 **`integration_pr: false` moves that script.** With no integration PR to carry it, the cumulative script goes to the fallback when the plan completes: an issue titled `UAT: <project>` where the forge has issues, and otherwise a comment on the last merged change request, with `UAT-pending` left as it is and the completion summary saying so. That is a real loss, and the choice is yours to make: the integration PR is the one place the script had leverage, because a person has to act on it before anything reaches the default branch. An issue is something someone may read. A comment on a change request that has already merged is weaker still, which is what a project with issues turned off gets.
 
-**YOLO never merges a milestone.** It decides who presses merge on phase PRs and nothing else. A [milestone row](format.md#milestone-rows) is a checkpoint the plan's author put in the table, so the driver opens its PR in both modes, and a person merges it in both. The integration PR at the end of a plan with no milestone rows keeps its older rule: the driver opens it only under YOLO, because with YOLO off you merged every phase and already know where the branch stands.
+**An approval never covers a milestone.** It covers phase PRs and nothing else. A [milestone row](format.md#milestone-rows) is a checkpoint the plan's author put in the table, so the driver opens its PR and a person merges it, always. The integration PR at the end of a plan with no milestone rows keeps its older rule: the driver opens it only in a repo where it merged a phase on your approval, because where you merged every phase you already know where the branch stands.
 
-It lives in the plan's **Driver State** block, not front matter, because it's runtime state. Say `yolo on` or `yolo off` and it takes effect on the next gate evaluation, including for PRs already open.
-
-A repo can set `yolo: false` in front matter to stay manual no matter what the toggle says. The effective rule is `YOLO(state) AND repo.yolo(config)`: config can only ever be more conservative.
+A repo can set `approvals: false` in front matter, and then `approve` never covers its phases: the driver asks for each merge there, whatever you approved elsewhere.
 
 ---
 
@@ -435,7 +436,7 @@ phases:
 
 `plan_branch` being the same branch phase PRs merge into is fine. Phase PRs never touch the plan file, so a squash merge can't conflict with it. The driver re-reads the plan's blob `sha` at the start of every transition, which is what keeps that safe.
 
-The integration PR is usually what takes this branch to the default branch at the end. With `integration_pr: false` the driver opens nothing, the branch stays where it is with the plan on it, and the cumulative UAT script goes to the fallback described under [YOLO](#yolo) rather than onto a change request someone has to act on.
+The integration PR is usually what takes this branch to the default branch at the end. With `integration_pr: false` the driver opens nothing, the branch stays where it is with the plan on it, and the cumulative UAT script goes to the fallback described under [Approving merges](#approving-merges) rather than onto a change request someone has to act on.
 
 Two things to get right:
 

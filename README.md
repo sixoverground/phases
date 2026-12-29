@@ -4,7 +4,7 @@
 
 Plan a large change as a series of small pull requests, then let a Claude Code session build and drive them one at a time. You can monitor, pause, or redirect the work from any Claude client, including your phone.
 
-It needs a Claude Code session on a GitHub repository, or a GitLab project, that it can push to; a chat with no repository gives it nothing to drive. It acts with that session's own access, the GitHub access of a cloud session or `gh` and `glab` logged in as you on your own machine, and talks only to your forge and any tools you configure, such as a review command. Nothing merges without you until you say `yolo on`.
+It needs a Claude Code session on a GitHub repository, or a GitLab project, that it can push to; a chat with no repository gives it nothing to drive. It acts with that session's own access, the GitHub access of a cloud session or `gh` and `glab` logged in as you on your own machine, and talks only to your forge and any tools you configure, such as a review command. Nothing merges without your yes in the session.
 
 ```
    docs/plans/my-app.md              a Claude Code session               GitHub or GitLab
@@ -17,7 +17,7 @@ It needs a Claude Code session on a GitHub repository, or a GitLab project, that
   └──────────────────────┘          └───────────┬────────────┘          └──────────────┘
                                                 │
                                           "run the next phase"
-                                          "status"  "yolo off"
+                                          "status"  "approve 2-4"
                                                 │
                                          📱 Claude mobile app
 ```
@@ -47,11 +47,11 @@ It asks what you're building, inspects the repository to understand its CI and r
 
 > run the next phase
 
-It implements the first phase, opens a PR, and waits. When CI fails or a reviewer comments, the session wakes, responds, and pushes a fix. Once the merge gates pass, it merges or asks you to merge, then starts the next phase.
+It implements the first phase, opens a PR, and waits. When CI fails or a reviewer comments, the session wakes, responds, and pushes a fix. Once the merge gates pass, it merges on your yes, then starts the next phase.
 
-**4. Steer it from anywhere.** `status`, `why`, `pause`, `yolo on`, `yolo off`, `skip phase 3`, `merge now`.
+**4. Steer it from anywhere.** `status`, `why`, `pause`, `merge`, `approve 2-4`, `skip phase 3`, `merge now`.
 
-That is the loop. YOLO starts off, so the driver asks you to merge each PR until you say `yolo on`. Leave it off while you learn how the driver behaves in your repository, and read [Security](SECURITY.md) before you turn it on.
+That is the loop. The driver asks before every merge: say `merge` when it tells you a PR is ready, or approve a batch of phases ahead of time, as [Approving merges](#approving-merges) describes. Read [Security](SECURITY.md) before you approve a batch on a public repository.
 
 ---
 
@@ -77,10 +77,10 @@ A regular cloud session also remains conversational. You can ask what it is wait
 1. **Plan.** `phase-planner` inspects your repositories, proposes configuration from the evidence it finds, and writes `docs/plans/<project>.md`: a table with one PR-sized row per phase.
 2. **Run.** Tell a Claude Code session "run the next phase". `phase-driver` picks the first `Pending` phase, branches, implements it, verifies it, and opens a PR.
 3. **Watch.** It subscribes to the PR, or in a local session arms a watcher that polls it, and ends its turn. CI failures and review comments wake it; it fixes them and pushes. It acts only on comments from you, your configured reviewers and the teammates in `review.trusted`. Anyone else's it quotes to you and leaves alone, as [SECURITY.md](SECURITY.md#the-trust-boundary) says.
-4. **Merge.** With YOLO on, which you turn on yourself, it squash-merges once the gates pass and deletes the branch. With YOLO off it pings you and waits while you merge from your phone, merging nothing and deleting nothing itself.
+4. **Merge.** Once the gates pass, it asks you. On your `merge`, or for a phase you approved ahead of time, it squash-merges and deletes the branch. You can also merge on the forge from your phone, and it notices.
 5. **Continue.** Either way, the merge advances the plan and the next phase starts. Repeat until done.
 
-At any point, from anywhere: `status`, `why`, `pause`, `yolo off`, `skip phase 4`, `smaller`, `merge now`.
+At any point, from anywhere: `status`, `why`, `pause`, `approve 4-6`, `unapprove`, `skip phase 4`, `smaller`, `merge now`.
 
 ## The merge gate
 
@@ -103,31 +103,31 @@ The final gate is the subtle one. Approval of an earlier commit does not cover c
 
 That separation supports reviewers that report findings in different ways.
 
-## YOLO
+## Approving merges
 
-YOLO controls who presses the merge button. It does not disable CI or review gates.
+The driver merges a phase only on your yes, given in its session. Approving is about who presses the merge button. It does not change CI or the review gates, which still have to pass.
 
-- **On.** The driver merges once the gates pass, then starts the next phase.
-- **Off.** The driver does everything else, then pings you with the PR link and waits.
+- **One at a time.** When a phase's gates pass, the driver pings you with the PR link and a gate summary. Say `merge` and it merges, or merge it yourself on the forge.
+- **A batch, ahead of time.** Say `approve 3-6`, `approve 3, 5, 7` or `approve all`. The driver reads the phases back, each with its title, repo and target branch, and asks you once. Say yes, and it merges each of those phases when its gates pass, without asking again. `all` means the phases not yet merged or skipped when you say it, never one added later. `unapprove` withdraws what has not merged.
 
-A new plan starts with YOLO off.
+A new plan has nothing approved, and the planner never approves anything. An approval lapses, and the driver asks again, when the phase is replanned or split, when an arbiter settles its review loop, or when a different session picks up the plan. Milestone PRs are always yours to merge.
 
-The next phase continues after a merge either way. If you merge from GitHub with YOLO off, the driver notices and moves on. Turning YOLO off adds a human merge checkpoint without making you operate the rest of the pipeline.
+**Approving changes no permission prompt.** It is the driver's own question, and it never answers one of Claude Code's. A merge is a command like any other, so where your session's permission mode asks before running it, you are asked. If you want fewer prompts in general, that is Claude Code's own setting for your session, such as auto mode, never something a plan can grant.
 
-Flip it any time with `yolo on` / `yolo off`, including with a PR already open.
+The next phase continues after a merge either way. If you merge from GitHub, the driver notices and moves on. Leaving phases unapproved adds a human merge checkpoint without making you operate the rest of the pipeline.
 
-It also decides where **UAT checklists** land. Off, every PR carries its own phase's manual-test steps, because you're there to read them. On, phases merge unattended and UAT is deferred to a single script at the end. Toggle mid-plan and nothing is lost: the driver tracks which phases nobody has verified and hands you the backlog with the next PR you're asked to merge.
+Approvals also decide where **UAT checklists** land. A phase you have not approved carries its own manual-test steps on its PR, because you will look at it before it merges. An approved phase merges without you looking, so its UAT is deferred to a single script at the end. Approve or withdraw mid-plan and nothing is lost: the driver tracks which phases nobody has verified and hands you the backlog with the next PR you're asked about.
 
-## What a YOLO run looks like
+## What an approved batch looks like
 
-A typical unattended run looks like this:
+Once you approve a batch:
 
 1. Each phase opens a PR against the target branch.
 2. The driver clears CI and review findings.
 3. It merges the phase and deletes the phase branch.
-4. After the final phase, it opens one integration PR against the default branch with a UAT checklist.
+4. After the final phase, it opens one integration PR against the default branch with a UAT checklist, and leaves that merge to you.
 
-Blockers interrupt that rather than breaking it. When the driver can't get a phase green on its own it hands you that PR: one phase, small, with the failure explained. You resolve it, and the moment CI clears the run continues unattended to the next blocker or to the end. You are the exception handler, not a step in the loop.
+Blockers interrupt that rather than breaking it. When the driver can't get a phase green on its own it hands you that PR: one phase, small, with the failure explained. You resolve it, and once CI clears, the batch continues to the next blocker or to the end.
 
 Two consequences follow from this rather than from taste:
 
@@ -136,15 +136,15 @@ Two consequences follow from this rather than from taste:
 
 ## Finishing
 
-Phases normally target a feature branch, so nothing reaches `main` until the feature is whole. When the last one merges under YOLO, the driver opens an **integration PR** from that branch to your default branch, describing what shipped phase by phase, what was deliberately left out, and what setup the feature needs. It never merges that PR, even with YOLO on. YOLO covers phase PRs the driver built and verified; this one is the whole feature landing on the branch everything else builds on.
+Phases normally target a feature branch, so nothing reaches `main` until the feature is whole. When the last one merges, and the driver merged any of them on your approval, it opens an **integration PR** from that branch to your default branch, describing what shipped phase by phase, what was deliberately left out, and what setup the feature needs. It never merges that PR, whatever you approved. An approval covers phase PRs the driver built and verified; this one is the whole feature landing on the branch everything else builds on.
 
 That PR is also where the UAT goes, and it arrives as one comprehensive test script, ordered so you can run it top to bottom, deduplicated, with later phases' corrections folded into the steps they supersede. Which phase produced which step is an artifact of how the work was built, not of how you verify it.
 
 It is also the first thing in the entire plan a human has to act on, which makes it the only place a checklist asks anyone to do something.
 
-With YOLO off none of this happens, and shouldn't. You merged every phase yourself and read each checklist as it came, so you already know where the branch stands. The handoff exists because YOLO means nobody was watching.
+Where you said `merge` to every phase, none of this happens, and shouldn't. You saw every phase merge and read each checklist as it came, so you already know where the branch stands. The handoff exists because nobody was watching the approved merges.
 
-**Milestones** do the same thing part-way through. When a later phase needs earlier work released, deployed or installed, the plan carries a milestone row (`M1`) that depends on the phases it ships, and the later phase depends on the milestone. When those phases have merged, the driver runs the repo's release preparation on the feature branch, opens a PR to the default branch with the UAT so far, fixes its checks and answers its review, and leaves the merge to you, with YOLO on or off. After you merge, it brings the feature branch back in line and starts what was waiting. The integration PR above is the implicit final milestone of a plan that has no milestone rows. A plan that has them ships through them instead, and keeps its plan file on the default branch, since the feature branch is deleted and re-created at each one.
+**Milestones** do the same thing part-way through. When a later phase needs earlier work released, deployed or installed, the plan carries a milestone row (`M1`) that depends on the phases it ships, and the later phase depends on the milestone. When those phases have merged, the driver runs the repo's release preparation on the feature branch, opens a PR to the default branch with the UAT so far, fixes its checks and answers its review, and leaves the merge to you, whatever you approved. After you merge, it brings the feature branch back in line and starts what was waiting. The integration PR above is the implicit final milestone of a plan that has no milestone rows. A plan that has them ships through them instead, and keeps its plan file on the default branch, since the feature branch is deleted and re-created at each one.
 
 ## Multi-repo
 
@@ -255,7 +255,7 @@ Working, and built with its own phased plan. Every commit here arrived through t
 
 ### First production run
 
-A two-repo feature: Google Calendar sync between a Next.js backend and an iOS app. Eight phases, roughly twenty-four review rounds, three phases merged unattended with YOLO on, an integration PR at the end, merged to `main` and deployed to production.
+A two-repo feature: Google Calendar sync between a Next.js backend and an iOS app. Eight phases, roughly twenty-four review rounds, three phases merged by the driver once their gates passed, an integration PR at the end, merged to `main` and deployed to production.
 
 That run validated the recovery model and exposed several limits:
 
@@ -264,7 +264,7 @@ That run validated the recovery model and exposed several limits:
 - **Manual testing caught four more that review did not**, including a timezone bug that put every calendar event on the wrong day for anyone west of UTC. Phases merge on gates, and gates measure what CI and a reviewer can see. UAT is not a formality at the end of the plan; it is the first time anybody looks at the running feature.
 - **Three portability problems came out of it**, all now in the planner and driver references: review workflows that can't diff against a non-default base, preview environments pinned to a branch the driver deletes, and remote-tracking refs that report stale SHAs after a container restart.
 
-Treat the first plan you drive as a test, and read [SECURITY.md](SECURITY.md) before running it with YOLO on against anything public.
+Treat the first plan you drive as a test, and read [SECURITY.md](SECURITY.md) before approving a batch on anything public.
 
 ## Documentation
 

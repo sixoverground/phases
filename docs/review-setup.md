@@ -207,7 +207,7 @@ Option 2 allows the driver to merge a commit Codex did not read. To limit that r
 
 The integration attaches to the account that connected it. A pull request opened by anyone else, including a bot or app identity the driver might be authenticating as, gets no review, no check, and no reaction. Nothing reports an error, because from Codex's side nothing was ever asked.
 
-That makes the opener identity part of your merge gate. If phase PRs arrive under a bot login, gate 6 waits forever on a review that was never requested, and YOLO stops with nothing red to look at.
+That makes the opener identity part of your merge gate. If phase PRs arrive under a bot login, gate 6 waits forever on a review that was never requested, and an approved phase stops with nothing red to look at.
 
 The way it actually happens: a cloud session opens the PR with `gh pr create` rather than the GitHub MCP tools. `gh` there is authenticated as the integration, not as you, so the PR is opened by that app. The driver is told to use the MCP tools for exactly this reason. If you find a phase PR authored by something other than your account, that is the thing to check.
 
@@ -380,7 +380,7 @@ review:
 
 This is the default, and it is a supported configuration rather than a degraded one. The other gates still do real work: an outstanding `CHANGES_REQUESTED` from any human blocks, and every review thread must be resolved before a merge.
 
-If you want a human approval to be strictly required before anything merges, the better tool is GitHub branch protection, or simply turn YOLO off, which stops the driver at a ready-to-merge ping and leaves the merge to you.
+If you want a human approval to be strictly required before anything merges, the better tool is GitHub branch protection, or simply leave the phases unapproved, which stops the driver at a ready-to-merge ping and leaves the merge to you.
 
 ---
 
