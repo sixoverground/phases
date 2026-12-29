@@ -4,6 +4,21 @@ Notable changes to phases, called claude-phases before 0.17.0. Format follows [K
 
 Because the skills are prose read by a model, a "patch" here can still change behaviour. Read the entry, not the number.
 
+## [0.21.0]
+
+### Every merge is your yes
+
+* **The unattended-merge setting is gone.** The driver merged phases without asking once it was turned on, and the plugin directory does not accept a mode that drops the user's yes before an action like a merge. The driver now asks before every merge.
+* **Say `merge` for one,** when the driver tells you a change request is ready, as before.
+* **Or approve a batch ahead of time:** `approve 4`, `approve 3-6`, `approve 3, 5, 7` or `approve all`, with or without the word `phase`. The driver reads the phases back, each with its title, repo and target branch, and asks you once. Your yes is recorded in Driver State as `Approved`, with the ID of the driver session you gave it to, and each of those phases merges when its gates pass. `all` means the phases not yet merged or skipped when you say it, never one added later. `unapprove` withdraws what has not merged.
+* **An approval lapses, and the driver asks again,** when anything it read back changes, the phase's title, repo, target branch or details, when the phase is split, when its repo is set to `approvals: false`, when an arbiter settles its review loop, or when another driver session picks up the plan.
+* **Approving changes no permission prompt.** The merge is a command like any other, and your session's permission mode decides whether you are asked. An approval never posts a review or a reaction on the forge.
+* **The planner writes `Approved: none`** and never anything else, and tells you how to approve a batch in the hand-off.
+* **Per-repo `approvals: false`** keeps a repo's phases out of every batch: the driver asks for each merge there.
+* **New Driver State line, `Merged-on-approval`,** lists the phases the driver merged on an approval, each written just before its merge so a crash cannot lose it. At the end of the plan it decides which repos get an integration PR, as unattended merging used to.
+* **Plans written for an earlier version:** the driver ignores a Driver State line or front-matter key it does not know, says so once, and drops such a Driver State line on its next write. Such a plan reads with nothing approved, so every merge is asked for. A per-repo key that pinned a repo to manual merges is now `approvals: false`; say `replan` to set it.
+* Earlier entries below are reworded to call the removed setting "unattended merging".
+
 ## [0.20.0]
 
 ### Only you and the accounts you trust direct the driver
@@ -14,7 +29,7 @@ Because the skills are prose read by a model, a "patch" here can still change be
 * **Confirmations come from your session only.** A comment saying `merge now` or `continue` is a comment, whoever wrote it. The one stop that used to clear on an answer typed on the change request, a repo rule's stop with no required reviewer, now clears on your answer in the session, which the driver records on the change request as its own comment.
 * **On GitLab, `@codex review` starts a pipeline only from a trusted account.** Anyone else's is reported to you.
 * **The planner asks whose comments the driver should act on,** and for a `check` reviewer that comments, such as `claude[bot]`, proposes its account under `review.trusted`. The Claude review profiles now list `claude[bot]`. Trust matches the account, not the name: `[bot]` is not ignored, so `claude[bot]` trusts the app and not a user called `claude`.
-* **The reviewer gate matches accounts the same way.** Gate 6 used to ignore `[bot]`, so a user account named like a reviewer app, `copilot` say, could pass it with a 👍 or a review, and under YOLO an outsider could have caused a merge. A `logins` entry now counts only the app account of each name. A `marker` entry reads `name[bot]` as an app and `name` as a user: if yours names an app without the suffix, add it, or the gate waits for a user that never posts. Check your plan: a reviewer configured only as a `check`, or a teammate you rely on, needs its login in `review.trusted`, or its comments are reported to you instead of answered.
+* **The reviewer gate matches accounts the same way.** Gate 6 used to ignore `[bot]`, so a user account named like a reviewer app, `copilot` say, could pass it with a 👍 or a review, and where the driver merged without asking, an outsider could have caused a merge. A `logins` entry now counts only the app account of each name. A `marker` entry reads `name[bot]` as an app and `name` as a user: if yours names an app without the suffix, add it, or the gate waits for a user that never posts. Check your plan: a reviewer configured only as a `check`, or a teammate you rely on, needs its login in `review.trusted`, or its comments are reported to you instead of answered.
 * The plugin directory refused 0.19.3 because people other than you could put text in front of the driver and have it act without your yes. [SECURITY.md](SECURITY.md#the-trust-boundary) has the new boundary.
 
 ## [0.19.3]
@@ -51,10 +66,10 @@ Because the skills are prose read by a model, a "patch" here can still change be
 
 ## [0.18.0]
 
-### YOLO starts off
+### Unattended merging starts off
 
-* **A new plan starts with `YOLO: off`.** The planner already said to default it off, but the plan template it copies from said `on`, so plans came out with unattended merging on. The template now says `off`, and the driver asks you to merge each phase until a person says `yolo on`.
-* **The driver reads a missing `YOLO` line, or any value but `on`, as off.** Unattended merging happens only where a person or the planner wrote `on`. A plan already in flight with `YOLO: on` is unchanged.
+* **A new plan starts with unattended merging off.** The planner already said to default it off, but the plan template it copies from said `on`, so plans came out with unattended merging on. The template now says `off`, and the driver asks you to merge each phase until a person turns it on. (0.21.0 removed the setting: every merge now needs your yes.)
+* **The driver reads a missing setting, or any value but `on`, as off.** Unattended merging happens only where a person or the planner wrote `on`. A plan already in flight with it on is unchanged.
 * **The README says where the plugin runs and what it acts with:** a Claude Code session on a repository it can push to, with that session's own forge access, talking only to the forge and any tools you configure.
 
 ## [0.17.1]
@@ -218,10 +233,10 @@ Nothing changes for a GitHub user. This is the groundwork for a second forge.
 Phases that target a feature branch reach the default branch only at the end, through the integration PR. That is false in practice whenever a later phase needs earlier work released, deployed or installed before it can be built. The first plan to need it was this project's own, which builds a feature into the driver and then needs the *installed* driver to have it.
 
 * **Milestone rows.** A row whose `Phase` id is `M1` and whose `Branch` is the repo's `target_branch` ships that branch to the default branch. Its `Depends` lists the phases it ships, and a later phase that needs the release depends on the milestone row, so the wait is in the table rather than in someone remembering to say `pause`. No new column: the id and the branch together mark it, and a row with one sign and not the other is an error the driver stops on.
-* **The driver opens it and never merges it**, with YOLO on or off. It runs the repo's `milestone.prepare` on the feature branch first, opens the PR with the UAT so far, fixes its checks and answers its review by the rules it already has, with fixes committed straight to the branch. When the gates pass it says the PR is ready, and a person merges it.
+* **The driver opens it and never merges it**, whether or not it merges phases unattended. It runs the repo's `milestone.prepare` on the feature branch first, opens the PR with the UAT so far, fixes its checks and answers its review by the rules it already has, with fixes committed straight to the branch. When the gates pass it says the PR is ready, and a person merges it.
 * **After the merge** the driver re-syncs the feature branch, re-creating it after a squash merge deletes it, runs `milestone.after_merge`, and starts what was waiting. The re-sync moves a branch only when nothing can be lost, with a lease on the head it checked, and leaves anything else for a person.
 * **Crash recovery covers it.** A milestone PR is found by its link, or by a title naming its id, since every milestone in a repo has the same head and base. A `Merged` milestone is reconciled until its re-sync and `after_merge` are done, and its dependents start only then.
-* **The integration PR is the implicit final milestone.** A plan with no milestone rows behaves exactly as on 0.9.3: under YOLO, the integration PR opens at the end and is never merged. A plan with milestone rows ships through them, and keeps its plan file on the default branch, since the feature branch is deleted and re-created at each one.
+* **The integration PR is the implicit final milestone.** A plan with no milestone rows behaves exactly as on 0.9.3: with unattended merging, the integration PR opens at the end and is never merged. A plan with milestone rows ships through them, and keeps its plan file on the default branch, since the feature branch is deleted and re-created at each one.
 * **The planner proposes milestones only for a named need**, and asks for it rather than guessing. It writes `milestone.prepare` from the repo's own release convention, quoting where each step came from. It refuses setups that cannot work, such as a plan living on the branch a milestone ships, and warns when a feature-branch repo would be left with nothing to ship it. `examples/milestone-demo.md` shows the shape.
 
 ### The version check runs only on PRs into `main`
@@ -246,7 +261,7 @@ Found on a real phase. The repo's `CLAUDE.md` said that when a round's findings 
 
 Found on a real phase. At round 3 the arbiter ran and posted a verdict, and the driver held its push until Codex finished reviewing the head. Codex finished, and the driver sat idle until the user came back to ask why they had needed to say `continue`. Nothing in the skill said that a wait ends on its own, so the driver handed one to the user.
 
-* **A wait is never a question for the user.** CI, a reviewer and the arbiter each end their own wait, through a webhook, a completion notification or the check-in. The driver says what it is waiting on and never asks for `continue` or `go` to release it. Only a `Blocked` row, a merge with YOLO off and a question the skill says to ask wait on a person.
+* **A wait is never a question for the user.** CI, a reviewer and the arbiter each end their own wait, through a webhook, a completion notification or the check-in. The driver says what it is waiting on and never asks for `continue` or `go` to release it. Only a `Blocked` row, a merge waiting for the person and a question the skill says to ask wait on a person.
 * **An arbitration is not a stop.** The row stays `In Review` and the driver goes from verdict to push in the same turn. Holding the push for a reviewer still working on the head is allowed, since it saves a round, and is an ordinary wait.
 * **The arbiter runs in the foreground**, so its verdict returns inside the turn. Run in the background, its completion notification is the wake.
 * **A shorter check-in when the answer has no webhook.** A reviewer that has answered 👀 often finishes with a 👍 or a passing check, neither of which reliably wakes the session, so the driver arms a 10 to 15 minute check-in for it rather than 45 to 60.
@@ -261,7 +276,7 @@ Found on a real phase. At round 3 the arbiter ran and posted a verdict, and the 
 
 ## [0.9.0]
 
-### An arbiter for review loops, so YOLO stays unattended
+### An arbiter for review loops, so unattended runs stay unattended
 
 0.6.0's stop at `stuck.max_review_rounds` worked, and then waited for a person on every phase that ran long. Most of those stops had an answer anyone looking at the whole phase could see, usually "the same mistake in one more place" or "nits", and the driver couldn't see it because it wrote every fix under review.
 
@@ -270,12 +285,12 @@ Found on a real phase. At round 3 the arbiter ran and posted a verdict, and the 
 * **The driver stops for a person `extra_rounds` reviewed heads after the arbitration**, counted like `max_review_rounds`, with the existing report plus what changed after the verdict. With the defaults: arbitration answers head 3, heads 4 and 5 are answered under the verdict, head 6 stops. Every boundary is "at or past", so a count that jumped between wakes can't skip the backstop. `continue` starts a new budget, which gets its own arbitration.
 * **Its limits run one way.** It cannot accept an in-scope correctness, security or data defect, and neither can its bar on later rounds. It rejects only with checkable reasoning and never widens a phase. The driver can do more than a verdict asks about a defect, never less.
 * **`Arbitrations` in Driver State**, `<phase id>:<count>`, written before the arbiter starts, so a session that dies mid-arbitration doesn't run a second one in the same budget.
-* **It runs with YOLO off too.** YOLO decides who merges, not who sorts nits from bugs.
+* **It runs when you merge each phase yourself too.** Who merges is a separate question from who sorts nits from bugs.
 * **Without a subagent**, as in a claude.ai skill upload, the driver does the same pass itself and says on the PR that it wasn't independent.
 
 ### Answering a review
 
-* **The driver resolves a review bot's thread it disagrees with**, with reasoning someone can check: the line, test, invariant or caller that makes the finding false. The old rule left it open for a person, which under YOLO meant a phase held until someone came to agree with a reply that had already answered it. A finding raised again on a later head gets looked at again rather than argued. **A thread a person opened is resolved only when it was fixed or carried**; any other answer, the arbiter's included, is a reply. Resolving doesn't clear a bot's `CHANGES_REQUESTED`, so the driver asks it for a fresh review or blocks with that reason instead of waiting out `max_cycles`.
+* **The driver resolves a review bot's thread it disagrees with**, with reasoning someone can check: the line, test, invariant or caller that makes the finding false. The old rule left it open for a person, which with unattended merging meant a phase held until someone came to agree with a reply that had already answered it. A finding raised again on a later head gets looked at again rather than argued. **A thread a person opened is resolved only when it was fixed or carried**; any other answer, the arbiter's included, is a reply. Resolving doesn't clear a bot's `CHANGES_REQUESTED`, so the driver asks it for a fresh review or blocks with that reason instead of waiting out `max_cycles`.
 * **A minor finding never starts a push.** Nits, naming, style, anything labelled optional or minor: reply and resolve, and carry the plainly correct ones in a push that is happening anyway. A label never makes a correctness, security or data finding minor.
 * **From the second round on, look back before pushing.** Group every finding from every round by the mistake underneath and check the whole diff for each group, so the next round doesn't find the sibling the last fix missed.
 
@@ -292,7 +307,7 @@ Found on a real phase. At round 3 the arbiter ran and posted a verdict, and the 
 
 ### The plan points back at the skill
 
-Found with YOLO on. The driver merged a green phase PR and did not start the next phase. Asked why, when the skill says to in so many words, it said it had not read the skill: its context had compacted, and it had been driving from the plan file and the compaction summary since. Golden rule 7 tells a compacted session to re-read the skill and continue, and it is written in the one file a compacted session no longer has.
+Found with unattended merging on. The driver merged a green phase PR and did not start the next phase. Asked why, when the skill says to in so many words, it said it had not read the skill: its context had compacted, and it had been driving from the plan file and the compaction summary since. Golden rule 7 tells a compacted session to re-read the skill and continue, and it is written in the one file a compacted session no longer has.
 
 * **A fixed `## For the driver` section in every plan**, between the title paragraph and the table. It names `phase-driver`, says to invoke it before acting when it is not in context, and restates one rule: a merge always advances the plan. `phase-planner` carries it from the template; the driver adds it to a plan that predates it in its next status write. Neither edits the text.
 * **A plan already in flight needs one manual step.** The driver's self-heal runs on reconcile, which reaches only a session that still holds the skill. A session that has already compacted is the case the section exists for and cannot add it to itself. Say `run phase-driver` once in that session, or paste the section in from `skills/phase-planner/references/plan-template.md`. After that the plan carries it.
@@ -333,7 +348,7 @@ No rule changed. The version moves because the skills are what a model reads and
 
 ### Who opens the PR is part of the merge gate
 
-Found on a real run. The session opened a phase PR with `gh pr create` instead of the GitHub MCP tools. In a cloud session `gh` is authenticated as the integration rather than as the user, so the PR was opened by that app, and Codex, which reviews the PRs of the account that connected it and nobody else's, was never asked. No review, no check, no error. Gate 6 waited on proof that had never been requested and YOLO stopped with nothing red to look at.
+Found on a real run. The session opened a phase PR with `gh pr create` instead of the GitHub MCP tools. In a cloud session `gh` is authenticated as the integration rather than as the user, so the PR was opened by that app, and Codex, which reviews the PRs of the account that connected it and nobody else's, was never asked. No review, no check, no error. Gate 6 waited on proof that had never been requested and the unattended run stopped with nothing red to look at.
 
 * `phase-driver` opens PRs with the GitHub MCP tools, never `gh pr create`. Both succeed and print a URL; only one of them gets reviewed.
 * It reads back the PR's `user.login` afterwards and compares it to the account its own GitHub tools authenticate as, which is the identity the MCP tools open PRs with. Nothing has to be configured for that, and no plan field records an expected opener.
@@ -366,7 +381,7 @@ Observed on a real phase: four review rounds, then twenty-eight more after the u
 
 ### A reviewer's thumbs up counts as a review
 
-Found driving a real project with YOLO on. Codex on smart detect can decide a PR needs no review at all, and when it does it leaves a 👍 on the PR and writes nothing else. 0.3.0 read that PR as having no review, which under `rereview: optional` is the one state that never times out, so the phase sat blocked behind a reviewer that had already answered.
+Found driving a real project with unattended merging on. Codex on smart detect can decide a PR needs no review at all, and when it does it leaves a 👍 on the PR and writes nothing else. 0.3.0 read that PR as having no review, which under `rereview: optional` is the one state that never times out, so the phase sat blocked behind a reviewer that had already answered.
 
 * A 👍 by one of an entry's `review.required` `logins`, left at or after the head commit was pushed, satisfies gate 6 on its own. It is the reviewer's verdict on that commit, which is the only thing the gate asks about.
 * An older 👍 counts as a **sign** the reviewer has the PR, alongside a review or an inline comment. `rereview: optional` needs one of those before it will read silence as a decline, and a PR carrying none of them still never times out.
@@ -426,7 +441,7 @@ First release. Everything below was built with the project's own phased plan, an
 
 ### Running unattended
 
-* YOLO mode, branch deletion on merge, and an integration PR at the end of a plan that the driver never merges itself.
+* Unattended merging, branch deletion on merge, and an integration PR at the end of a plan that the driver never merges itself.
 * UAT deferred to one cumulative test script when phases merge unattended.
 * `plan_branch`, so the plan can live on a feature branch rather than the default branch.
 

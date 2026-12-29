@@ -147,10 +147,11 @@ This plan is executed by the `phase-driver` skill, and nothing in this file stan
 ## Driver State
 
 - Driver: idle
-- YOLO: off
+- Approved: none
 - Driver-ID: -
 - Driver-Host: -
 - Active: -
+- Merged-on-approval: -
 - UAT-pending: -
 - Review-baselines: -
 - Arbitrations: -

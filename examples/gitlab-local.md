@@ -122,10 +122,11 @@ This is the trial's first phase, and it ships one real defect on purpose, so tha
 ## Driver State
 
 - Driver: idle
-- YOLO: on
+- Approved: none
 - Driver-ID: drv-d1a98f19
 - Driver-Host: Raphael.local 45318 Fri Nov 20 14:32:31 2026 UTC
 - Active: -
+- Merged-on-approval: -
 - UAT-pending: -
 - Review-baselines: -
 - Arbitrations: -
@@ -136,6 +137,8 @@ This is the trial's first phase, and it ships one real defect on purpose, so tha
 
 On 2026-11-20, from a local Claude Code session on a Mac, driving claude-phases 0.13.0 (`glab` 1.131.0) against gitlab.com (19.7.0-pre, Free plan). The project's only runner was a shell-executor `gitlab-runner` 19.6.0 on the same Mac, under the maintainer's own macOS user, with `codex-mr-review` 0.2.0 and codex-cli 0.147.0. **One account throughout**: the driver acted through `glab` as the maintainer, and the review job posted with a personal access token of that same account, which is arrangement (a) in [the reviewer setup](../docs/review-setup.md#the-token-one-account-or-two-identities). The planner wrote the plan above from the empty project, with `logins` set to the account it was acting as.
 
+**This ran on 0.13.0, before 0.21.0 removed unattended merging.** On a current version the driver asks before every merge, so the merge of !2 at 14:33 would wait for the maintainer's `merge`, or for an `approve 2` they confirmed in that new session: an approval given to the killed session would have lapsed with it. The Driver State above is in the current format.
+
 The watcher was the GitLab template from `watching.md`, under Monitor, polling every minute. Each wake below is the line it printed, shortened, and what the driver did with it. Times are UTC.
 
 | Time | What woke the session | What the driver did |
@@ -143,10 +146,10 @@ The watcher was the GitLab template from `watching.md`, under Monitor, polling e
 | 14:08 | (start) | Claimed the plan and phase 1 through the Files API with `last_commit_id`; implemented `formatDuration` with a defect planted on purpose; opened !1; recorded `In Review` |
 | 14:09 | `build-test=success, codex-review=success; 1 new note, 1 new thread note` | Codex's finding: a P2 thread on the diff, "Reject unrepresentable numeric inputs", which was the planted defect, and a summary note with a marker for `417d55c`. Both under the maintainer's name, both with the reviewer stamp, so the thread was the reviewer's. Fixed it in `0c98cfe`, replied, resolved the thread |
 | 14:11 | `head moved 417d55c -> 0c98cfe; codex-review=running` | Nothing. The driver's own reply, a minute earlier, woke nothing: it carried the driver stamp |
-| 14:12 | `pipeline=success; 1 new note` | A marker for `0c98cfe`, no findings. Every gate passed; YOLO off, so it posted the ready report and waited |
+| 14:12 | `pipeline=success; 1 new note` | A marker for `0c98cfe`, no findings. Every gate passed; the plan had unattended merging off, so it posted the ready report and waited |
 | 14:20 | `1 new note` | The maintainer's own comment, unstamped, a minute after it was posted. Replied |
 | 14:23 | `1 new thread note` | The maintainer's thread on the diff asking for weeks. Unstamped, so a person's thread, though the account was the reviewer's too. Replied with the reason (`parseDuration` reads no `w`, so the round trip breaks) and left it open; gate 5 blocked until the maintainer resolved it |
-| 14:25 | `now merged` | The maintainer merged !1. Recorded `Merged`; YOLO switched on for phase 2, as the trial specified; claimed phase 2, implemented the CLI, opened !2 |
+| 14:25 | `now merged` | The maintainer merged !1. Recorded `Merged`; unattended merging switched on for phase 2, as the trial specified; claimed phase 2, implemented the CLI, opened !2 |
 | 14:29 to 14:32 | (session killed) | The maintainer killed the session just after !2 opened; Codex posted its marker for `439aeab`, with no findings, at 14:28:54, with nobody watching. A new session started at 14:32 and, told `resume`, found the old process gone on the same host, took over both plans with new driver IDs, and found !2 reviewed clean |
 | 14:33 | (reconcile) | Merged !2 itself with `glab mr merge --sha`; the server deleted its branch. Claimed M1, raised the version to 0.2.0 on `trial/work`, opened !3, carrying phase 2's UAT and the milestone's |
 | about 14:36 | `the forge is unreachable (dial tcp: lookup); still polling` | The maintainer turned Wi-Fi off. Nothing; no row went to `Blocked` |

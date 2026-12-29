@@ -49,7 +49,7 @@ phases:
       verify: none
       ci: { allow_none: true }
       review: { required: [] }
-      yolo: false
+      approvals: false
 
   max_concurrent: null
 ---
@@ -175,7 +175,7 @@ Every parallel row names its dependency explicitly. A blank `Depends` means *"th
 **UAT.**
 - [ ] Follow the guide start to finish as a new integrator would; confirm the examples actually work when pasted
 
-**Risks.** None. This repo is pinned `yolo: false`. Docs read by customers get a human look regardless of the global toggle.
+**Risks.** None. This repo sets `approvals: false`. Docs read by customers get a human look whatever batch is approved.
 
 ---
 
@@ -200,10 +200,11 @@ Every parallel row names its dependency explicitly. A blank `Depends` means *"th
 ## Driver State
 
 - Driver: idle
-- YOLO: off
+- Approved: none
 - Driver-ID: -
 - Driver-Host: -
 - Active: -
+- Merged-on-approval: -
 - UAT-pending: -
 - Heartbeat: -
 - Note: -

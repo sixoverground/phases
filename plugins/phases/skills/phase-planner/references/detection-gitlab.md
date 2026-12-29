@@ -176,7 +176,7 @@ With the job and no marker note yet, read the name the job will post from its re
 - **Marker notes by the account the planner acts as: arrangement (a).** `logins` is that account. Say in the findings that the reviewer shares the person's account, and that this works because a reviewer meeting review contract 1.1 stamps its notes. If those notes carry no `<!-- phases:reviewer` stamp, the reviewer predates that contract: warn, because the driver will read every finding as the person's own thread.
 - **A reviewer job and no marker note yet.** The CI file cannot show whose token it holds, so **ask** which arrangement it is, with both as the options. Help the answer with what the API gives, each marked as inferred:
   - the namespace's plan, `glab api --hostname <host> namespaces/<namespace id>`, field `plan`, where the instance reports one: on gitlab.com, `free` means no project access tokens
-  - the acting role, read as [Permissions](#permissions--plan_writes-and-whether-yolo-can-merge) says: the higher of `permissions.project_access.access_level` and `permissions.group_access.access_level` from `glab api --hostname <host> projects/<P>`, since a role inherited through a group shows only in the second (40 is Maintainer, 50 Owner). A project access token needs one of those two on a self-managed instance
+  - the acting role, read as [Permissions](#permissions--plan_writes-and-whether-the-driver-can-merge) says: the higher of `permissions.project_access.access_level` and `permissions.group_access.access_level` from `glab api --hostname <host> projects/<P>`, since a role inherited through a group shows only in the second (40 is Maintainer, 50 Owner). A project access token needs one of those two on a self-managed instance
 
   On (a), fill `logins` with the acting account. On (b), leave the placeholder and say the first phase MR's marker note will show the username. Fill `logins` only on that evidence or the person's yes, never on a guess. Read the name a job posts from its own script, or from its first note, and never assume one.
 
@@ -275,7 +275,7 @@ In the findings table the runner line ends `(inferred from recent jobs)`.
 | No runner, observed or inferred, serves the job's tags: every matching one is offline, paused, or `ref_protected` | Refuse, as `SKILL.md` §3 says, naming the job, its tags and the runners you saw, and why each does not count. Where the only matching runners are protected-only, say that a phase MR cannot use them and that the fix is a runner registered as not protected, or protected phase branches |
 | No runner information at all: runners refused and no recent job with those tags, or for an untagged job, no recent untagged job | Say you could not tell, and ask whether a runner serves those tags, or untagged jobs |
 
-## Permissions → `plan_writes`, and whether YOLO can merge
+## Permissions → `plan_writes`, and whether the driver can merge
 
 Two things the driver needs and a Developer-role token often lacks on a protected branch: pushing to the plan branch, and merging into `target_branch`.
 
@@ -291,10 +291,10 @@ From each branch, `can_push` (whether this token can push to it), `protected`, `
 |---|---|
 | The plan branch: `can_push: true` | `plan_writes: direct` |
 | The plan branch: `can_push: false` | Say so now and follow `SKILL.md` §5's fallback for a protected plan branch. `plan_writes: plan-pr` then needs this token to merge into the plan branch, read by the next rows |
-| `target_branch` not protected, and the token is Developer or above | YOLO can merge. Nothing to say |
-| `target_branch` protected, `developers_can_merge: true`, and the token is Developer or above | YOLO can merge |
-| `target_branch` protected, `developers_can_merge: false`, and the token is below Maintainer | **Warn**, as `SKILL.md` §3 says: YOLO cannot merge here, so every phase waits for a person to press merge |
-| `target_branch` protected, and access is granted to specific users or groups you cannot read | Say you could not tell. The first YOLO merge settles it |
+| `target_branch` not protected, and the token is Developer or above | The driver can merge. Nothing to say |
+| `target_branch` protected, `developers_can_merge: true`, and the token is Developer or above | The driver can merge |
+| `target_branch` protected, `developers_can_merge: false`, and the token is below Maintainer | **Warn**, as `SKILL.md` §3 says: the driver cannot merge here, so every phase waits for a person to press merge on the forge |
+| `target_branch` protected, and access is granted to specific users or groups you cannot read | Say you could not tell. The driver's first merge settles it |
 
 Reading the protected branch's own rules (`protected_branches/<name>`) commonly needs Maintainer as well, which is why the branch's own fields are read instead.
 

@@ -138,11 +138,11 @@ A milestone row ships a repo's `target_branch` to its release branch, `release_b
 - A later phase that needs the work released depends on the milestone row, as phase 2 does above. That dependency is the wait: nothing has to be paused by hand.
 - Milestone rows are appended or inserted like any row and never renumbered.
 
-**The driver opens a milestone PR and never merges it**, with YOLO on or off. A person merges it, every time. The driver then brings the branch back in line with the release branch and starts what the milestone unblocks.
+**The driver opens a milestone PR and never merges it**, whatever is approved. A person merges it, every time. The driver then brings the branch back in line with the release branch and starts what the milestone unblocks.
 
 A plan with milestone rows keeps the plan file on the default branch, or on another branch no milestone ships, such as one of its own where the default branch is protected, never on a branch a milestone ships: that branch is deleted on merge and re-created, and the plan would go with it.
 
-**The integration PR is the implicit final milestone.** A plan with no milestone rows ends as it always has: under YOLO, where `target_branch` is not the release branch, the driver opens one PR from it to the release branch and never merges it. A plan that has milestone rows ships through them instead, and no implicit PR is opened.
+**The integration PR is the implicit final milestone.** A plan with no milestone rows ends as it always has: where the driver merged phases on the person's approval and `target_branch` is not the release branch, it opens one PR from it to the release branch and never merges it. A plan that has milestone rows ships through them instead, and no implicit PR is opened.
 
 ### Status vocabulary
 
@@ -201,12 +201,13 @@ A plan branch that isn't the default branch often sidesteps this entirely, since
 ## Driver State
 
 - Driver: running          <!-- running | paused | idle -->
-- YOLO: on                 <!-- on = driver merges; off = you merge -->
+- Approved: 2, 3 (d7f3a91c)  <!-- phases you approved in this driver's session -->
 - Driver-ID: d7f3a91c
 - Driver-Host: craigs-mbp.local 48542 Tue Nov 17 23:15:56 2026 UTC
 - Active:
   - Phase 2 — acme/acme-ios#17 — In Review (gate: awaiting reviewer)
   - Phase 3 — acme/acme-android#9 — In Review (gate: CI pending)
+- Merged-on-approval: 1
 - UAT-pending: 0,1
 - Review-baselines: 2:6
 - Arbitrations: 2:3
@@ -217,10 +218,11 @@ A plan branch that isn't the default branch often sidesteps this entirely, since
 | Field | Meaning |
 |---|---|
 | `Driver` | `running` normally; `paused` finishes the current step and starts nothing new; `idle` when the plan is complete |
-| `YOLO` | `on`: the driver merges once gates pass. `off`: you merge, and the driver does everything else. Toggled at runtime. A new plan starts `off`, and a missing line or any value but `on` reads as `off` |
+| `Approved` | Phase ids whose merge the person approved ahead of time with `approve`, in the driver's session, followed by that driver's `Driver-ID` in brackets. The driver merges these once their gates pass, and asks before every other merge. A new plan starts `none`, the planner never writes an id here, and an entry whose bracketed ID is not the current driver's has lapsed. See the driver's **Approved merges** |
 | `Driver-ID` | Random token identifying the driver instance holding the plan. See below |
 | `Driver-Host` | `<host> <pid> <start time> UTC` of the Claude Code process holding the plan, written with the claim. The start time is in UTC, so sessions with different time zones agree on it. `-` when unknown, and what a plan without the field reads as. Lets a later session on the same machine see that the holder has died |
 | `Active` | One entry per in-flight phase. A list, so several repos can be in flight at once |
+| `Merged-on-approval` | Phase ids the driver merged on an approval rather than on the person's `merge`, each written just before the merge, so a crash between merging and recording it loses nothing. Nobody looked at those change requests before they merged, so at the end of the plan this list, read against rows that are `Merged`, decides which repos get an integration PR. `-` when none |
 | `UAT-pending` | Phase ids whose UAT checklist hasn't reached a human yet. See [When UAT reaches a human](#when-uat-reaches-a-human) |
 | `Review-baselines` | `<phase id>:<count>` pairs, written when a user clears a review-round stop with `continue` (at the current count) or `arbitrate` (one below it, so the arbitration recorded with it belongs to the new budget). The driver subtracts a phase's baseline from its derived reviewed-head count. Per phase, because concurrent phases can each be stopped. A milestone row's id works the same way, as in `M1:3` |
 | `Arbitrations` | `<phase id>:<count>` pairs, a milestone row's id included, written when the driver hands a review loop to the arbiter at `stuck.max_review_rounds`, or sooner when a repo's own stop rule fires, or when a person says `arbitrate`, with the reviewed-head count at that moment. An entry above the phase's baseline means this budget has had its arbitration. Written before the arbiter starts, so a session that dies mid-arbitration doesn't start a second one |
@@ -328,22 +330,22 @@ Write UAT as steps someone can follow without reading the diff: what to open, wh
 
 ### When UAT reaches a human
 
-Which PR carries the checklist depends on YOLO, because YOLO determines whether anyone is stopping to look:
+Which PR carries the checklist depends on whether the phase is approved, because that determines whether anyone is stopping to look:
 
-| YOLO | Where the checklist goes |
+| The phase | Where the checklist goes |
 |---|---|
-| **off** | Every PR carries its own phase's UAT. You're merging each one, so you get the checklist at the moment you decide |
-| **on** | Phases merge unattended, so UAT is deferred to **one comprehensive test script** covering every phase: one runnable list rather than per-phase sections, plus the end-to-end flows that only make sense once everything has landed. It lands on the **integration PR**: `target_branch` → release branch, opened when the plan completes, or on the **final phase's PR** where phases already target the release branch and no integration PR exists |
+| **Not approved** | Its PR carries its own phase's UAT. You're asked before each one merges, so you get the checklist at the moment you decide |
+| **Approved** | It merges without you looking, so UAT is deferred to **one comprehensive test script** covering every phase: one runnable list rather than per-phase sections, plus the end-to-end flows that only make sense once everything has landed. It lands on the **integration PR**: `target_branch` → release branch, opened when the plan completes, or on the **final phase's PR** where phases already target the release branch and no integration PR exists |
 
-**`UAT-pending` in Driver State tracks what hasn't been surfaced yet.** When a phase merges under YOLO on, its id is appended. When a PR carries a UAT checklist, the ids it covered are removed. This is what makes toggling safe: turn YOLO off after three auto-merged phases and the next PR carries its own UAT *plus* the three that nobody has verified. Turn it back on and they accumulate again.
+**`UAT-pending` in Driver State tracks what hasn't been surfaced yet.** When a phase merges without a UAT checklist on its PR, its id is appended. When a PR carries a UAT checklist, the ids it covered are removed. This is what makes approving mid-plan safe: after three approved merges, the next PR you are asked about carries its own UAT *plus* the three that nobody has verified. Approve the rest and they accumulate again.
 
-Without that list, a mid-plan toggle silently loses UAT for every phase that merged while YOLO was on. The failure would be invisible, because the plan would look complete.
+Without that list, a batch approved mid-plan silently loses UAT for every phase that merged under it. The failure would be invisible, because the plan would look complete.
 
-**A milestone PR is where UAT reaches a human, in either mode.** It carries the assembled script for every id in `UAT-pending` that it ships, plus the milestone's own UAT, and those ids are cleared when it opens. With YOLO on, that makes each milestone a point where the backlog is handed over rather than only the end of the plan. The integration PR in the table above is the implicit final milestone, and the same rule is what puts the cumulative script on it.
+**A milestone PR is where UAT reaches a human, whatever is approved.** It carries the assembled script for every id in `UAT-pending` that it ships, plus the milestone's own UAT, and those ids are cleared when it opens. With phases approved, that makes each milestone a point where the backlog is handed over rather than only the end of the plan. The integration PR in the table above is the implicit final milestone, and the same rule is what puts the cumulative script on it.
 
-**When no integration PR will exist by configuration**, because the repo sets `integration_pr: false`, the cumulative script has no change request to land on. Under YOLO the phases still omit their own UAT and add their ids to `UAT-pending`, and when the plan completes the script goes to the fallback below. That gives up the one place the script had leverage, and it is the plan author's trade to make.
+**When no integration PR will exist by configuration**, because the repo sets `integration_pr: false`, the cumulative script has no change request to land on. Approved phases still omit their own UAT and add their ids to `UAT-pending`, and when the plan completes the script goes to the fallback below. That gives up the one place the script had leverage, and it is the plan author's trade to make.
 
-**The final phase** is the last non-`Skipped` row in table order. Under YOLO it is merged by the driver within minutes of opening, which is why the cumulative checklist belongs on the integration PR wherever one exists: a checklist on a PR nobody had to read is a record, not a prompt.
+**The final phase** is the last non-`Skipped` row in table order. Approved, it is merged by the driver within minutes of opening, which is why the cumulative checklist belongs on the integration PR wherever one exists: a checklist on a PR nobody had to read is a record, not a prompt.
 
 If a plan finishes with `UAT-pending` non-empty and no integration PR carried the cumulative checklist, which happens when `integration_pr` is `false`, or when every repo targets its release branch and the final phase was skipped or merged before the checklist was assembled, the driver never drops it. Where the forge has issues, it posts the cumulative checklist as an issue titled `UAT: <project>` and clears `UAT-pending`. Where it has none, it posts the checklist as a comment on the last merged PR, leaves `UAT-pending` as it is, and says so in its completion summary.
 
@@ -380,7 +382,7 @@ What a driver does when the plan and GitHub disagree, which is the situation aft
 | `In Review` | PR open | Normal | Re-subscribe, re-evaluate gates |
 | `In Review` | PR merged | Died between merging and recording it | Write `Merged`, advance |
 | `In Review` | PR closed unmerged | Someone killed it | Ask; default `Blocked` |
-| all rows terminal | - | Complete | With no milestone rows and YOLO on, open the integration PR if `target_branch` is not the release branch and `integration_pr` is not `false`. Then set `Driver: idle` and report |
+| all rows terminal | - | Complete | With no milestone rows, open the integration PR in each repo where the driver merged a phase on an approval, if `target_branch` is not the release branch and `integration_pr` is not `false`. Then set `Driver: idle` and report |
 
 Applied **per row**, not once per plan. With several repos in flight, each recovers independently. The first matching row wins. Two rows also read the driver's local clone, which the forge cannot see; what the clone holds is in their *What happened*.
 
