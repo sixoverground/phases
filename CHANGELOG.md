@@ -4,6 +4,13 @@ Notable changes to phases, called claude-phases before 0.17.0. Format follows [K
 
 Because the skills are prose read by a model, a "patch" here can still change behaviour. Read the entry, not the number.
 
+## [0.21.1]
+
+### The manifest names the icon
+
+* **`plugin.json` sets `icon`** to the plugin's icon file. The plugin directory refused 0.21.0 for holding an image other than the icon, and the icon is the only image in the plugin. The manifest had left the field out, because `claude plugin validate` finds the file at its default path, but the manifest reference documents only the field.
+* **`scripts/check-plugin-folder.sh` requires the field** and that the file it names exists. It still refuses any other text that names an image. Nothing in the skills changed.
+
 ## [0.21.0]
 
 ### Every merge is your yes
