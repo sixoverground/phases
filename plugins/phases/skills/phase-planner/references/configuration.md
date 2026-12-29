@@ -402,7 +402,7 @@ Both go under `defaults` or a repo, like any other key, and the driver reads the
 
 **Only you can approve, only in the session.** The planner never writes an approval, a plan starts with `Approved: none`, and a comment on the forge saying `approve` is a comment. `all` means the phases that are not yet merged or skipped when you say it, never a phase added later.
 
-**An approval lapses**, and the driver asks again, when the phase is replanned or split after you approved it, when an arbiter settles its review loop, and when a different driver session picks up the plan. You approved the phase as it was, in the session you were in.
+**An approval lapses**, and the driver asks again, when anything it read back to you changes, the phase's title, repo, target branch or details, or the phase is split, when an arbiter settles its review loop, and when a different driver session picks up the plan. You approved the phase as it was, in the session you were in.
 
 **The next phase always continues after a merge.** Merge from the GitHub mobile app and the driver notices, records it, and starts whatever that unblocks. Leaving phases unapproved buys a review checkpoint, not a manual pipeline.
 

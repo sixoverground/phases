@@ -399,7 +399,7 @@ Without the baseline the stop is a trap rather than a checkpoint. The count is d
 
 When a change request has no outstanding work, evaluate `references/gates.md` against it, using that repo's resolved config. Then:
 
-- **Approved, and the approval still stands** by [Approved merges](#approved-merges). Not for a milestone PR, which is never yours to merge; see [Milestones](#milestones). Re-read the head SHA as your *last* read before merging, with no other calls in between, and merge with that repo's `merge.method`, as the forge reference's **Merge** says. Then **delete the phase branch**, unless the repo sets `merge.delete_branch: false`. Why the driver does this itself, and what to do when a delete is refused, is in the forge reference's **Delete the branch**.
+- **Approved, and the approval still stands** by [Approved merges](#approved-merges). Not for a milestone PR, which is never yours to merge; see [Milestones](#milestones). **Record the merge before you make it** (golden rule 2): append the phase's id to `Merged-on-approval` in a plan write of its own, so a session that dies between the merge and recording `Merged` still leaves the record the end of the plan needs. Then re-read the head SHA as your *last* read before merging, with no other calls in between, and merge with that repo's `merge.method`, as the forge reference's **Merge** says. Then **delete the phase branch**, unless the repo sets `merge.delete_branch: false`. Why the driver does this itself, and what to do when a delete is refused, is in the forge reference's **Delete the branch**.
 - **Not approved.** Do not merge. Tell the user it's ready, with the change request's link and a per-gate summary, set the row's `Note` to `ready to merge`, and offer the batch, as [Approved merges](#approved-merges) says. Their `merge` is the yes for this one. Re-ping only if the head moves and it passes again. Don't nag on a timer.
 
 Delete only a branch **you** created: it must match that repo's `branch_prefix`, and it must not be the plan branch, any repo's `target_branch`, or any repo's release branch. Those four checks are the whole guard, and skipping them is how a driver deletes the branch its own plan lives on. The guard has one exception, and only one: the [re-sync](#re-sync) of a milestone row's own branch, after that row's change request is confirmed merged, and never when that branch is the plan branch.
@@ -424,7 +424,7 @@ The unmoved head is what this rule turns on, so it says nothing about a phase th
 
 **An approval lapses, and you ask again,** when:
 
-- **The phase is replanned** after it was approved: `replan` or `smaller` touched its Phase Details, or split it. The person approved the phase as it was.
+- **Anything read back changes.** After the approval, `replan`, `smaller` or any other plan write changed the phase's title, its repo, its resolved target branch or its Phase Details, or split it. The person approved the phase they were shown, merging into the branch they were shown. Compare against all four on every plan write that touches the phase, its row, its repo's front matter or `defaults`.
 - **The phase was arbitrated.** An arbiter's verdict resolved threads without a fix; the person sees the change request before it merges.
 - **The driver changed.** The bracketed `Driver-ID` is not yours: an approval belongs to the session it was given in, so a new session or a takeover asks again.
 - **The person withdraws it,** with `unapprove` or `unapprove <phases>`.
@@ -440,7 +440,7 @@ Remove a lapsed id from `Approved` in the next plan write and say which ones lap
 However the change request merged. You, the user from their phone, or anyone else:
 
 1. Stop watching that change request, as [references/watching.md](references/watching.md) says.
-2. **Commit `Merged`** to the plan branch, and remove its id from `Approved`. If you merged it on an approval, append its id to `Merged-on-approval` in the same write. If the change request carried no UAT checklist, append that phase's id to `UAT-pending` in the same write. Then [tidy the local clone](#tidy-the-local-clone) for that phase's branch.
+2. **Commit `Merged`** to the plan branch, and remove its id from `Approved`. `Merged-on-approval` already holds it when you merged it on an approval. Where that merge failed and the change request merged some other way, on the person's `merge` or on the forge, remove the id in this write. If the change request carried no UAT checklist, append that phase's id to `UAT-pending` in the same write. Then [tidy the local clone](#tidy-the-local-clone) for that phase's branch.
 3. Comment on the change request and tell the user.
 4. **Start whatever rows that unblocks**, in the same turn, unless `Driver: paused`.
 5. **If that was the last row**, meaning every row is now `Merged` or `Skipped`, go to §8, in this same turn.
@@ -540,7 +540,7 @@ When every row is `Merged` or `Skipped`, in this order: **open the integration P
 
 **Two actions here, and only one of them is withheld.** *Opening* the integration PR is yours and needs no permission: the phases you merged on an approval merged with nobody watching, and this change request is the entire handoff. *Merging* it is never yours. Read "never merge it" below as the second of those, not as the change request being off-limits.
 
-**Everything in this section is for a repo where you merged on an approval.** `Merged-on-approval` in Driver State lists the phases you merged that way. Where the person merged every phase themselves, they read every checklist as they went. They know exactly where the branch stands, and opening a change request to their release branch on their behalf presumes a decision they are already positioned to make. The handoff exists because nobody was watching the approved merges.
+**Everything in this section is for a repo where you merged on an approval.** `Merged-on-approval` in Driver State lists the phases you merged that way; count only those whose row is `Merged`. Where the person merged every phase themselves, they read every checklist as they went. They know exactly where the branch stands, and opening a change request to their release branch on their behalf presumes a decision they are already positioned to make. The handoff exists because nobody was watching the approved merges.
 
 ### The integration PR
 

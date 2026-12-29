@@ -11,11 +11,11 @@ Because the skills are prose read by a model, a "patch" here can still change be
 * **The unattended-merge setting is gone.** The driver merged phases without asking once it was turned on, and the plugin directory does not accept a mode that drops the user's yes before an action like a merge. The driver now asks before every merge.
 * **Say `merge` for one,** when the driver tells you a change request is ready, as before.
 * **Or approve a batch ahead of time:** `approve 4`, `approve 3-6`, `approve 3, 5, 7` or `approve all`, with or without the word `phase`. The driver reads the phases back, each with its title, repo and target branch, and asks you once. Your yes is recorded in Driver State as `Approved`, with the ID of the driver session you gave it to, and each of those phases merges when its gates pass. `all` means the phases not yet merged or skipped when you say it, never one added later. `unapprove` withdraws what has not merged.
-* **An approval lapses, and the driver asks again,** when the phase is replanned or split, when an arbiter settles its review loop, or when another driver session picks up the plan.
+* **An approval lapses, and the driver asks again,** when anything it read back changes, the phase's title, repo, target branch or details, when the phase is split, when an arbiter settles its review loop, or when another driver session picks up the plan.
 * **Approving changes no permission prompt.** The merge is a command like any other, and your session's permission mode decides whether you are asked. An approval never posts a review or a reaction on the forge.
 * **The planner writes `Approved: none`** and never anything else, and tells you how to approve a batch in the hand-off.
 * **Per-repo `approvals: false`** keeps a repo's phases out of every batch: the driver asks for each merge there.
-* **New Driver State line, `Merged-on-approval`,** lists the phases the driver merged on an approval. At the end of the plan it decides which repos get an integration PR, as unattended merging used to.
+* **New Driver State line, `Merged-on-approval`,** lists the phases the driver merged on an approval, each written just before its merge so a crash cannot lose it. At the end of the plan it decides which repos get an integration PR, as unattended merging used to.
 * **Plans written for an earlier version:** the driver ignores a Driver State line or front-matter key it does not know, says so once, and drops such a Driver State line on its next write. Such a plan reads with nothing approved, so every merge is asked for. A per-repo key that pinned a repo to manual merges is now `approvals: false`; say `replan` to set it.
 * Earlier entries below are reworded to call the removed setting "unattended merging".
 
